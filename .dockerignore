@@ -13,3 +13,5 @@ htmlcov
 .cache
 .ruff_cache
 logs
+
+media

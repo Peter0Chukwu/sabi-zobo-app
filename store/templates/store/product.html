@@ -25,7 +25,11 @@
     <div class="grid">
       {% for product in products %}
         <article class="card">
-          <div class="product-art" aria-hidden="true">zobo.</div>
+          {% if product.image %}
+            <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="600" height="400">
+          {% else %}
+            <div class="product-art" aria-hidden="true">zobo.</div>
+          {% endif %}
           <span class="eyebrow">Naturally refreshing</span>
           <h3>{{ product.name }}</h3>
           <p class="muted">
