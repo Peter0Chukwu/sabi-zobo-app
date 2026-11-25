@@ -1,10 +1,21 @@
 from django.urls import path
+
 from . import views
 
 urlpatterns = [
-    path('', views.product_page, name='product_page'),
-    path('checkout/', views.checkout_view, name='checkout'),
-    path('payment/callback/', views.payment_callback, name='payment_callback'),
-    path('dashboard/', views.dashboard, name='dashboard'),
-    path('bank-details/', views.bank_details, name='bank_details'),
+    path("how-it-works/", views.how_it_works, name="how_it_works"),
+    path("", views.product_page, name="product_page"),
+    path("checkout/", views.checkout_view, name="checkout"),
+    path("orders/<int:pk>/", views.order_detail, name="order_detail"),
+    path("orders/<int:pk>/pay/", views.start_payment, name="start_payment"),
+    path("orders/<int:pk>/pickup-code/", views.pickup_code, name="pickup_code"),
+    path("orders/<int:pk>/cancel/", views.cancel_order, name="cancel_order"),
+    path("payment/callback/", views.payment_callback, name="payment_callback"),
+    path("payment/webhook/", views.payment_webhook, name="payment_webhook"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("bank-details/", views.bank_details, name="bank_details"),
+    path("partners/apply/", views.vendor_apply, name="vendor_apply"),
+    path("partners/dashboard/", views.vendor_dashboard, name="vendor_dashboard"),
+    path("operations/", views.analytics, name="analytics"),
+    path("health/", views.health, name="health"),
 ]

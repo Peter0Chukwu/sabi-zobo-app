@@ -1,0 +1,23 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <section class="card form-card">
+    <span class="eyebrow">Clear, simple, local</span>
+    <h1>How Sabi Zobo works.</h1>
+    <h2>Order & collect</h2>
+    <p>Choose your drink and provide your location. We assign the nearest approved partner with available stock, using straight-line distance. Check the pickup address before paying; opening hours and travel conditions may vary.</p>
+    <p>Pay online with Paystack. After confirmation, generate a pickup code from your order page. Give it to the assigned vendor only when receiving your product. Codes are single-use; generating a new one invalidates the old one.</p>
+    <h2>Rewards</h2>
+    <p>After production cost, one third of the margin goes to the vendor. Another third is the customer reward pool: 70% to the buyer and 30% to their referrer. The remaining margin belongs to Sabi Zobo. If there is no referrer, the unused referral reward returns to the company. Rewards are rounded to the nearest kobo and fixed when you order.</p>
+    <p>Rewards unlock five days after collection. Verified bank details and at least ₦1,000 available are required for a payout. Payouts are processed in admin-approved runs, with a 10% fee deducted from the gross amount. Reward balances are not bank deposits.</p>
+    <h2>Cancellations & refunds</h2>
+    <p>You may cancel from the order page before starting payment. Once payment has started, contact support with your order number so we can check its status. Report missing, damaged or incorrect items promptly, preferably before confirming pickup. Refund requests are reviewed by the operations team; a request is not an automatic refund. Approved refunds reverse the related rewards. Never confirm collection for products you have not received.</p>
+    <h2>Your information</h2>
+    <p>We store your account, referral, order, bank and vendor application details to operate the service and reward programme. Your location is used to choose a pickup partner; customer coordinates are not stored with orders. Vendors see assigned order numbers and products, not customer bank details. Payment card details are handled by Paystack, not this store. Contact support for account access, correction or deletion requests, subject to required financial-record retention.</p>
+    <h2>Need help?</h2>
+    {% if support_email %}
+      <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+    {% else %}
+      <p>Contact the store operations team or your assigned pickup location. Support contact details will be published here before launch.</p>
+    {% endif %}
+  </section>
+{% endblock %}

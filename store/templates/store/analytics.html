@@ -1,0 +1,72 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <span class="eyebrow">Store operations / All-time collected orders</span>
+  <h1>The bigger picture.</h1>
+  <div class="actions">
+    <a class="button" href="{% url 'admin:index' %}">Manage store →</a>
+    <a class="button secondary"
+       href="{% url 'admin:store_vendor_changelist' %}">Review vendors</a>
+    <a class="button secondary"
+       href="{% url 'admin:store_payoutbatch_changelist' %}">Manage payouts</a>
+  </div>
+  <div class="grid section">
+    <div class="card">
+      <small>Collected revenue</small>
+      <div class="stat">₦{{ totals.revenue|default:'0.00' }}</div>
+      <small>{{ order_count }} collected orders</small>
+    </div>
+    <div class="card">
+      <small>Company margin</small>
+      <div class="stat">₦{{ totals.profit|default:'0.00' }}</div>
+      <small>Before operating costs & payment fees</small>
+    </div>
+    <div class="card">
+      <small>Production costs</small>
+      <div class="stat">₦{{ totals.production|default:'0.00' }}</div>
+      <small>Snapshot at checkout</small>
+    </div>
+  </div>
+  <div class="grid section">
+    <div class="card">
+      <h2>Reward allocation</h2>
+      <p>Buyers: ₦{{ totals.buyer|default:'0.00' }}</p>
+      <p>Vendors: ₦{{ totals.vendor|default:'0.00' }}</p>
+      <p>Referrers: ₦{{ totals.referral|default:'0.00' }}</p>
+    </div>
+    <div class="card">
+      <h2>Needs attention</h2>
+      <p>{{ pending_orders }} orders awaiting payment</p>
+      <p>{{ pending_payouts }} open payouts</p>
+      {% for row in vendors %}
+        <p>{{ row.count }} {{ row.status }} vendors</p>
+      {% endfor %}
+    </div>
+  </div>
+  <section class="section card">
+    <h2>Leading pickup partners</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Partner</th>
+            <th>Collections</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in top_vendors %}
+            <tr>
+              <td>{{ row.vendor__business_name|default:'Legacy order' }}</td>
+              <td>{{ row.count }}</td>
+              <td>₦{{ row.revenue }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3">Collected orders will populate this report.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

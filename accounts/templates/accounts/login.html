@@ -1,15 +1,15 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login - Zobo</title>
-</head>
-<body>
-    <h1>Log In</h1>
+{% extends "store/base.html" %}
+{% block content %}
+  <section class="form-card card">
+    <span class="eyebrow">Welcome back</span>
+    <h1>Your next refresh awaits.</h1>
     <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Log In</button>
+      {% csrf_token %}
+      {{ form.as_p }}<button>Log in</button>
     </form>
-    <p>New here? <a href="{% url 'signup' %}">Sign up</a></p>
-</body>
-</html>
+    <p class="section">New here? <a href="{% url 'signup' %}">Create an account</a>.</p>
+    <p>
+      <a href="{% url 'password_reset' %}">Forgot your password?</a>
+    </p>
+  </section>
+{% endblock %}

@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Sign Up - Zobo</title>
-</head>
-<body>
-    <h1>Create Your Account</h1>
+{% extends "store/base.html" %}
+{% block content %}
+  <section class="form-card card">
+    <span class="eyebrow">Sip. Collect. Earn.</span>
+    <h1>Good things start here.</h1>
+    <p class="muted">Create your account to order locally and earn rewards.</p>
     <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <input type="hidden" name="ref_code" value="{{ ref_code }}">
-        <button type="submit">Sign Up</button>
+      {% csrf_token %}
+      {{ form.as_p }}<input type="hidden" name="ref_code" value="{{ ref_code|default:'' }}">
+      <p>
+        <small>By joining you acknowledge our <a href="{% url 'how_it_works' %}">reward and pickup policies</a>.</small>
+      </p>
+      <button>Create account</button>
     </form>
-    <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
-</body>
-</html>
+    <p class="section">Already a member? <a href="{% url 'login' %}">Log in</a>.</p>
+  </section>
+{% endblock %}

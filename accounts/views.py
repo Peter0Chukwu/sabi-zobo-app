@@ -1,43 +1,37 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
+
 from .forms import SignUpForm
 from .models import User
 
 
 def signup_view(request):
-    ref_code = request.GET.get('ref') or request.POST.get('ref_code')
+    ref_code = request.GET.get("ref") or request.POST.get("ref_code", "")
+    form = SignUpForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        from django.db import transaction
 
-    if request.method == 'POST':
-        form = SignUpForm(request.POST)
-        if form.is_valid():
+        with transaction.atomic():
             user = form.save(commit=False)
             if ref_code:
-                referrer = User.objects.filter(referral_code=ref_code).first()
-                if referrer:
-                    user.referred_by = referrer
+                user.referred_by = User.objects.filter(referral_code=ref_code).first()
             user.save()
-            login(request, user)
-            return redirect('dashboard')
-    else:
-        form = SignUpForm()
-
-    return render(request, 'accounts/signup.html', {'form': form, 'ref_code': ref_code})
+        login(request, user)
+        return redirect("dashboard")
+    return render(request, "accounts/signup.html", {"form": form, "ref_code": ref_code})
 
 
 def login_view(request):
-    if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            return redirect('dashboard')
-    else:
-        form = AuthenticationForm()
-
-    return render(request, 'accounts/login.html', {'form': form})
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        login(request, form.get_user())
+        return redirect("dashboard")
+    return render(request, "accounts/login.html", {"form": form})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect("login")

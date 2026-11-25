@@ -1,0 +1,74 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <span class="eyebrow">Pickup partner workspace</span>
+  <h1>{{ vendor.business_name }}</h1>
+  <p>
+    <span class="badge">{{ vendor.get_status_display }}</span> <span class="muted">
+      {{ vendor.address }} · {{ vendor.city }}</span>
+    </p>
+    {% if vendor.status != "approved" %}
+      <div class="notice">Your location is not currently accepting new orders. Contact the operations team for approval or support with existing pickups.</div>
+    {% else %}
+      <div class="two-col">
+        <section class="card">
+          <h2>Confirm a collection</h2>
+          <p class="muted">Hand over the product, then enter the buyer's order number and pickup code. Never collect codes for products you haven't supplied.</p>
+          <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}<button>Confirm pickup</button>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Stock at your location</h2>
+          {% for stock in inventory %}
+            <p>
+              <strong>{{ stock.product.name }}</strong>
+              <br>
+              {{ stock.quantity }} units available for new orders
+            </p>
+          {% empty %}
+            <p class="muted">No stock allocated yet. Contact operations when your delivery arrives.</p>
+          {% endfor %}
+          <p class="muted">Stock shown excludes reserved orders. Report breakage and stock discrepancies to operations.</p>
+          <a href="{% url 'dashboard' %}">View commissions & payouts →</a>
+        </section>
+      </div>
+    {% endif %}
+    <section class="section card">
+      <h2>Assigned orders</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Product</th>
+              <th>Status</th>
+              <th>Commission</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.pk }}</td>
+                <td>{{ order.product.name }}</td>
+                <td>{{ order.get_status_display }}</td>
+                <td>₦{{ order.vendor_reward }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="empty">Assigned paid orders will appear here.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        {% if orders.has_previous %}
+          <a href="?page={{ orders.previous_page_number }}">Previous</a>
+        {% endif %}
+        {% if orders.has_next %}
+          <a href="?page={{ orders.next_page_number }}">Next →</a>
+        {% endif %}
+      </div>
+    </section>
+{% endblock %}

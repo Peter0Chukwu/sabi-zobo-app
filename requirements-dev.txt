@@ -1,0 +1,6 @@
+-r requirements.txt
+coverage>=7.6,<8
+ruff>=0.14,<1
+djlint>=1.36,<2
+# Optional bundled PostgreSQL sandbox (Linux/macOS); use a normal PostgreSQL service in CI.
+pgserver==0.1.4; sys_platform != 'win32'

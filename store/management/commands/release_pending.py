@@ -1,41 +1,26 @@
 from datetime import timedelta
+
 from django.conf import settings
-from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
-from store.models import Wallet, WalletTransaction
+
+from store.models import WalletTransaction
+from store.services import release_reward
 
 
 class Command(BaseCommand):
-    help = "Move cashback/referral earnings from pending to available after the hold period."
+    help = "Release eligible rewards after the hold period. Safe to rerun."
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            '--days', type=int, default=None,
-            help='Override the hold period in days (use 0 for testing)',
-        )
+        parser.add_argument("--days", type=int, default=None)
 
     def handle(self, *args, **options):
-        days = options['days'] if options['days'] is not None else settings.HOLD_PERIOD_DAYS
+        days = options["days"] if options["days"] is not None else settings.HOLD_PERIOD_DAYS
+        if days < 0:
+            raise CommandError("Days must be nonnegative.")
         cutoff = timezone.now() - timedelta(days=days)
-
-        due = list(
-            WalletTransaction.objects.filter(
-                status='pending',
-                type__in=['cashback', 'referral'],
-                created_at__lte=cutoff,
-            ).exclude(order__status='refunded')
-        )
-
-        released = 0
-        for tx in due:
-            with transaction.atomic():
-                wallet = Wallet.objects.select_for_update().get(user=tx.user)
-                wallet.pending_balance -= tx.amount
-                wallet.available_balance += tx.amount
-                wallet.save()
-                tx.status = 'available'
-                tx.save()
-            released += 1
-
-        self.stdout.write(self.style.SUCCESS(f'Released {released} transaction(s).'))
+        ids = WalletTransaction.objects.filter(
+            status="pending", type__in=["cashback", "referral", "vendor"], created_at__lte=cutoff
+        ).values_list("pk", flat=True)
+        count = sum(release_reward(pk, cutoff) for pk in list(ids))
+        self.stdout.write(self.style.SUCCESS(f"Released {count} transaction(s)."))

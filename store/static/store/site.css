@@ -1,0 +1,384 @@
+:root {
+  --ink: #231a27;
+  --plum: #611c3b;
+  --berry: #9c3659;
+  --cream: #faf7f2;
+  --line: #e7dfd8;
+  --muted: #756a73;
+  --green: #27654e;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font:
+    16px/1.65 system-ui,
+    -apple-system,
+    sans-serif;
+}
+a {
+  color: var(--plum);
+  text-underline-offset: 4px;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 22px 28px;
+  flex-wrap: wrap;
+}
+nav a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.brand {
+  font:
+    800 26px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin-right: auto;
+}
+.brand span {
+  color: var(--berry);
+}
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 28px 70px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font:
+    500 clamp(36px, 5vw, 65px)/1.08 Georgia,
+    serif;
+  margin: 16px 0 24px;
+}
+h2 {
+  font:
+    500 30px Georgia,
+    serif;
+  margin-top: 0;
+}
+h3 {
+  font-size: 21px;
+}
+p {
+  margin-top: 0;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 750;
+  color: var(--berry);
+}
+.muted,
+small {
+  color: var(--muted);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+  align-items: center;
+  min-height: 380px;
+  padding: 30px 0 55px;
+}
+.hero p {
+  max-width: 490px;
+}
+.bottle-scene {
+  height: 340px;
+  border-radius: 160px 160px 20px 20px;
+  background: #eedbdc;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.bottle {
+  width: 115px;
+  height: 235px;
+  background: linear-gradient(90deg, #50102d, #9f315b 45%, #54112f);
+  border-radius: 30px 30px 20px 20px;
+  box-shadow: 15px 20px 30px #631d3b30;
+  position: relative;
+  transform: rotate(10deg);
+}
+.bottle:before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  left: 31px;
+  width: 53px;
+  height: 30px;
+  background: #d8b277;
+  border-radius: 8px 8px 0 0;
+}
+.bottle:after {
+  content: "SABI\A ZOBO\A Naturally refreshing";
+  white-space: pre;
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  background: #f8eee1;
+  color: var(--plum);
+  text-align: center;
+  font:
+    bold 22px/1.3 Georgia,
+    serif;
+  padding: 15px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+}
+.product-art {
+  height: 120px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 110%, #a95068, transparent 70%), #f3e5e7;
+  display: grid;
+  place-items: center;
+  font: italic 40px Georgia;
+  color: var(--plum);
+  margin-bottom: 24px;
+}
+.price {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.button,
+button {
+  display: inline-block;
+  padding: 12px 22px;
+  background: var(--plum);
+  color: white;
+  border: 1px solid var(--plum);
+  border-radius: 7px;
+  font: 600 14px system-ui;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button.secondary {
+  background: transparent;
+  color: var(--plum);
+}
+button.link {
+  border: 0;
+  background: none;
+  color: var(--plum);
+  padding: 0;
+  font: 600 14px system-ui;
+}
+.inline {
+  display: inline;
+}
+.section {
+  margin-top: 45px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.section-head h2 {
+  margin: 0;
+}
+.stat {
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.badge {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: #f2e7eb;
+  color: var(--plum);
+  display: inline-block;
+}
+.notice {
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: #ecefe5;
+  border: 1px solid #d8dfcd;
+  margin-bottom: 18px;
+}
+.notice.error,
+.errorlist {
+  color: #922a3d;
+  background: #fff0f0;
+}
+.errorlist {
+  list-style: none;
+  padding: 12px;
+  border-radius: 5px;
+}
+.form-card {
+  max-width: 620px;
+  margin: 20px auto;
+}
+.form-card h1 {
+  font-size: 43px;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cfc4ca;
+  border-radius: 6px;
+  font: inherit;
+  background: white;
+  color: var(--ink);
+}
+input[type="checkbox"] {
+  width: auto;
+  display: inline;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.helptext {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.helptext ul {
+  padding-left: 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+td,
+th {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.empty {
+  padding: 30px;
+  color: var(--muted);
+  text-align: center;
+}
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  gap: 18px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+}
+.steps strong {
+  display: block;
+  margin: 7px 0;
+}
+.code {
+  font: 700 38px monospace;
+  letter-spacing: 0.15em;
+  color: var(--plum);
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 25px 28px;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+code {
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 700px) {
+  .hero,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding-top: 0;
+  }
+  .bottle-scene {
+    height: 270px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    gap: 16px;
+    padding: 18px;
+  }
+  .brand {
+    width: 100%;
+  }
+  main {
+    padding: 25px 18px 50px;
+  }
+  .card {
+    padding: 22px;
+  }
+  h1 {
+    font-size: 42px;
+  }
+}
