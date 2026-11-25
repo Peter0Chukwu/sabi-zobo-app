@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+          content="Shop refreshing zobo, collect locally and earn rewards with Sabi Zobo.">
+    <title>{% block title %}Sabi Zobo · Sip. Collect. Earn.{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'store/site.css' %}">
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="{% url 'product_page' %}">sabi<span>zobo.</span>
+        </a>
+        <a href="{% url 'product_page' %}">The shop</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">My dashboard</a>
+          {% if user.vendor %}
+            <a href="{% url 'vendor_dashboard' %}">Partner dashboard</a>
+          {% else %}
+            <a href="{% url 'vendor_apply' %}">Become a partner</a>
+          {% endif %}
+          {% if user.is_staff %}
+            <a href="{% url 'analytics' %}">Operations</a>
+          {% endif %}
+          <form class="inline" action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button class="link">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a class="button" href="{% url 'signup' %}">Join the community</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main>
+      {% for message in messages %}
+        <div role="status" class="notice {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <span>© {% now "Y" %} Sabi Zobo. Made for your everyday refresh.</span>
+      <a href="{% url 'how_it_works' %}">How it works & policies</a>
+      <a href="{% url 'vendor_apply' %}">Partner with us</a>
+    </footer>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

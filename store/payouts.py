@@ -1,122 +1,125 @@
-import requests
-from django.conf import settings
+"""Payouts use immutable bank snapshots and stable provider references.
+
+An uncertain transfer is NEVER automatically retried or returned to the wallet.
+"""
+
 from django.db import transaction
 from django.utils import timezone
-from .models import Wallet, WalletTransaction, PayoutBatch
 
-BASE = 'https://api.paystack.co'
-
-
-def _headers():
-    return {'Authorization': f'Bearer {settings.PAYSTACK_SECRET_KEY}'}
+from .models import AuditEvent, PayoutBatch, Wallet, WalletTransaction
+from .payments import PaymentError, paystack
 
 
 def payout_reference(batch):
-    # Paystack references must be 16-50 characters, so the id is zero-padded
-    return f'zobo-payout-{batch.id:06d}'
+    return f"zobo-payout-{batch.pk:010d}"
 
 
+@transaction.atomic
 def restore_funds(batch, new_status):
-    """Give a payout's money back to the user's available balance."""
-    with transaction.atomic():
-        b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
-        if b.status not in ('pending', 'approved'):
-            return
-        wallet = Wallet.objects.select_for_update().get(user=b.user)
-        wallet.available_balance += b.gross_amount
-        wallet.save()
-        WalletTransaction.objects.filter(payout=b, status='processing').update(
-            status='available', payout=None
-        )
-        b.status = new_status
-        b.save()
+    b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
+    if b.status not in ("pending", "approved"):
+        return False
+    # Approved restoration is only called after a provider-confirmed terminal failure.
+    wallet = Wallet.objects.select_for_update().get(user=b.user)
+    wallet.available_balance += b.gross_amount
+    wallet.save(update_fields=["available_balance"])
+    WalletTransaction.objects.filter(payout=b, status="processing").update(
+        status="available", payout=None
+    )
+    b.status = new_status
+    b.save(update_fields=["status"])
+    AuditEvent.objects.create(action="payout.restored", detail=f"Payout {b.pk}: {new_status}")
+    return True
 
 
+@transaction.atomic
+def reject_payout(batch):
+    b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
+    if b.status != "pending":
+        return False
+    return restore_funds(b, "rejected")
+
+
+@transaction.atomic
 def mark_paid(batch):
-    with transaction.atomic():
-        b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
-        if b.status == 'paid':
-            return
-        WalletTransaction.objects.filter(payout=b, status='processing').update(status='paid_out')
-        b.status = 'paid'
-        b.paid_at = timezone.now()
-        b.save()
+    b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
+    if b.status != "approved":
+        return False
+    WalletTransaction.objects.filter(payout=b, status="processing").update(status="paid_out")
+    b.status = "paid"
+    b.paid_at = timezone.now()
+    b.save(update_fields=["status", "paid_at"])
+    AuditEvent.objects.create(action="payout.paid", detail=f"Payout {b.pk}")
+    return True
 
 
 def send_payout(batch):
-    # Claim the batch first, so a double-click can't send it twice
     with transaction.atomic():
         b = PayoutBatch.objects.select_for_update().get(pk=batch.pk)
-        if b.status != 'pending':
-            return 'Skipped: not in Pending status.'
-        b.status = 'approved'
-        b.save()
-
-    user = batch.user
-    reference = payout_reference(batch)
-
+        if b.status != "pending":
+            return "Skipped: payout is not pending."
+        if not (b.bank_code and b.account_number and b.account_name):
+            return "Bank snapshot missing. Reject and recreate this payout after checking bank details."
+        b.status = "preparing"
+        b.save(update_fields=["status"])
     try:
-        r = requests.post(f'{BASE}/transferrecipient', headers=_headers(), timeout=30, json={
-            'type': 'nuban',
-            'name': user.account_name,
-            'account_number': user.account_number,
-            'bank_code': user.bank_code,
-            'currency': 'NGN',
-        })
-        res = r.json()
-        if not res.get('status'):
-            PayoutBatch.objects.filter(pk=batch.pk).update(status='pending')
-            return f"Paystack rejected the bank details: {res.get('message')}"
-        recipient_code = res['data']['recipient_code']
-
-        t = requests.post(f'{BASE}/transfer', headers=_headers(), timeout=30, json={
-            'source': 'balance',
-            'amount': int((batch.net_amount * 100).to_integral_value()),  # kobo
-            'recipient': recipient_code,
-            'reference': reference,
-            'reason': 'Zobo cashback payout',
-        })
-        tres = t.json()
-    except (requests.RequestException, ValueError):
-        return ('Network problem, so the result is uncertain. Left as Approved. '
-                'Use "Check status" before doing anything else.')
-
-    if not tres.get('status'):
-        PayoutBatch.objects.filter(pk=batch.pk).update(status='pending')
-        return f"Paystack refused the transfer: {tres.get('message')}"
-
-    data = tres['data']
-    PayoutBatch.objects.filter(pk=batch.pk).update(paystack_transfer_code=data.get('transfer_code', ''))
-
-    if data.get('status') == 'success':
-        mark_paid(batch)
-        return 'Sent and confirmed.'
-    if data.get('status') == 'otp':
-        return ('Paystack is waiting for an OTP, so nothing has been sent yet. '
-                'Left as Approved. Turn off OTP in Paystack, or finalize it there.')
-    return 'Transfer queued. Left as Approved. Use "Check status" in a few minutes.'
+        recipient = paystack(
+            "POST",
+            "transferrecipient",
+            json={
+                "type": "nuban",
+                "name": b.account_name,
+                "account_number": b.account_number,
+                "bank_code": b.bank_code,
+                "currency": "NGN",
+            },
+        )
+        recipient_code = recipient["recipient_code"]
+    except (PaymentError, KeyError):
+        PayoutBatch.objects.filter(pk=b.pk, status="preparing").update(status="pending")
+        return "Recipient setup failed; no transfer submitted. Safe to retry."
+    with transaction.atomic():
+        claimed = PayoutBatch.objects.filter(pk=b.pk, status="preparing").update(status="approved")
+        if not claimed:
+            return "Payout claim changed; nothing submitted."
+    try:
+        data = paystack(
+            "POST",
+            "transfer",
+            json={
+                "source": "balance",
+                "amount": int(b.net_amount * 100),
+                "recipient": recipient_code,
+                "reference": payout_reference(b),
+                "reason": "Sabi Zobo rewards",
+            },
+        )
+    except PaymentError:
+        return "Transfer outcome uncertain. Funds remain reserved; use Check status. Do not resend manually."
+    PayoutBatch.objects.filter(pk=b.pk).update(paystack_transfer_code=data.get("transfer_code", ""))
+    if data.get("status") == "success":
+        mark_paid(b)
+        return "Transfer confirmed."
+    if data.get("status") in ("failed", "reversed"):
+        restore_funds(b, "failed")
+        return "Transfer failed; funds restored."
+    return "Transfer pending (or OTP required). Check Paystack and refresh status."
 
 
 def check_status(batch):
     try:
-        r = requests.get(f'{BASE}/transfer/verify/{payout_reference(batch)}',
-                         headers=_headers(), timeout=30)
-        res = r.json()
-    except (requests.RequestException, ValueError):
-        return 'Could not reach Paystack. Try again shortly.'
-
-    if not res.get('status'):
-        msg = res.get('message', '')
-        if 'not found' in msg.lower():
-            PayoutBatch.objects.filter(pk=batch.pk, status='approved').update(status='pending')
-            return 'Paystack has no record of this transfer. Returned to Pending so you can retry.'
-        return f'Could not check: {msg}'
-
-    st = res['data']['status']
-    if st == 'success':
-        mark_paid(batch)
-        return 'Confirmed paid.'
-    if st in ('failed', 'reversed'):
-        restore_funds(batch, 'failed')
-        return "Transfer failed. Money returned to the user's available balance."
-    return f'Still in progress (Paystack status: {st}).'
+        data = paystack("GET", f"transfer/verify/{payout_reference(batch)}")
+    except PaymentError:
+        return "Could not confirm transfer. Funds stay reserved; reconcile with Paystack before any manual recovery."
+    if (
+        data.get("reference") != payout_reference(batch)
+        or data.get("amount") != int(batch.net_amount * 100)
+        or data.get("currency") != "NGN"
+    ):
+        return "Provider details mismatch; manual reconciliation required."
+    if data.get("status") == "success":
+        return "Confirmed paid." if mark_paid(batch) else "No state change: payout is not approved."
+    if data.get("status") in ("failed", "reversed"):
+        restore_funds(batch, "failed")
+        return "Failure confirmed; reserved funds restored if eligible."
+    return "Still awaiting provider settlement."

@@ -1,19 +1,65 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Zobo - Buy Now</title>
-</head>
-<body>
-    <h1>{{ product.name }}</h1>
-    <p>Price: ₦{{ product.price }}</p>
-    <p>Welcome, {{ request.user.username }}!</p>
-
-    <form method="post" action="{% url 'checkout' %}">
-        {% csrf_token %}
-        <input type="hidden" name="product_id" value="{{ product.id }}">
-        <button type="submit">Buy Now</button>
-    </form>
-
-    <p><a href="{% url 'dashboard' %}">My Dashboard</a></p>
-</body>
-</html>
+{% extends "store/base.html" %}
+{% block content %}
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Good taste. Better rewards.</span>
+      <h1>
+        Your favourite sip.
+        <br>
+        A little more rewarding.
+      </h1>
+      <p class="muted">Refreshing zobo, right around the corner. Order online, collect from a local pickup partner, and earn cashback with every bottle.</p>
+      <a class="button" href="#shop">Find your refreshment ↗</a>
+    </div>
+    <div class="bottle-scene"
+         role="img"
+         aria-label="Illustration of a Sabi Zobo bottle">
+      <div class="bottle"></div>
+    </div>
+  </section>
+  <section id="shop">
+    <div class="section-head">
+      <h2>Fresh picks</h2>
+      <span class="muted">Local pickup · Rewards on collection</span>
+    </div>
+    <div class="grid">
+      {% for product in products %}
+        <article class="card">
+          <div class="product-art" aria-hidden="true">zobo.</div>
+          <span class="eyebrow">Naturally refreshing</span>
+          <h3>{{ product.name }}</h3>
+          <p class="muted">
+            {{ product.description|default:'A refreshing hibiscus drink, made for your everyday moments.' }}
+          </p>
+          <p class="price">₦{{ product.price }}</p>
+          <p class="badge">Earn ₦{{ product.cashback_amount }} cashback</p>
+          <p>
+            <a class="button" href="{% url 'checkout' %}?product={{ product.pk }}">Order for pickup →</a>
+          </p>
+        </article>
+      {% empty %}
+        <div class="card">
+          <h3>Something fresh is coming.</h3>
+          <p class="muted">Our next batch will be listed here soon.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="section steps">
+    <div>
+      <span class="eyebrow">01 / Pick your sip</span>
+      <strong>Shop online</strong>
+      <p class="muted">Choose a product and share your location.</p>
+    </div>
+    <div>
+      <span class="eyebrow">02 / Keep it local</span>
+      <strong>Collect nearby</strong>
+      <p class="muted">We find your nearest stocked partner. Pay online and show your pickup code.</p>
+    </div>
+    <div>
+      <span class="eyebrow">03 / A little thank you</span>
+      <strong>Enjoy your rewards</strong>
+      <p class="muted">Cashback unlocks five days after collection. Refer friends to earn together.</p>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <span class="eyebrow">Your order / #{{ order.pk }}</span>
+  <h1>{{ order.product.name }}</h1>
+  <div class="two-col">
+    <section class="card">
+      <span class="badge">{{ order.get_status_display }}</span>
+      <h2 class="section">Your local pickup</h2>
+      {% if order.vendor %}
+        <h3>{{ order.vendor.business_name }}</h3>
+        <p>
+          {{ order.vendor.address }}
+          <br>
+          {{ order.vendor.city }}
+          <br>
+          {{ order.vendor.phone }}
+        </p>
+        <a target="_blank"
+           rel="noopener noreferrer"
+           href="https://www.google.com/maps/search/?api=1&amp;query={{ order.vendor.latitude }},{{ order.vendor.longitude }}">Open pickup location in Maps ↗</a>
+      {% else %}
+        <p>Contact support to arrange pickup for this earlier order.</p>
+      {% endif %}
+      {% if order.status == "paid" %}
+        <hr>
+        <h3>Ready to collect?</h3>
+        <p class="muted">Generate a one-time code at pickup. Share it only with the assigned vendor when you receive the product. A new code replaces the previous one.</p>
+        {% if pickup_code %}
+          <p class="code">{{ pickup_code }}</p>
+          <p>This code is shown only now. Do not share it before receiving your drink.</p>
+        {% endif %}
+        <form method="post" action="{% url 'pickup_code' order.pk %}">
+          {% csrf_token %}
+          <button>Generate pickup code</button>
+        </form>
+      {% endif %}
+    </section>
+    <aside class="card">
+      <h2>Order summary</h2>
+      <p>1 × {{ order.product.name }}</p>
+      <p class="price">₦{{ order.price_paid }}</p>
+      <p class="badge">Your cashback: ₦{{ order.buyer_reward }}</p>
+      <p class="muted section">Rewards start a five-day hold after the vendor confirms collection.</p>
+      {% if order.status == "pending" %}
+        <form action="{% url 'start_payment' order.pk %}" method="post">
+          {% csrf_token %}
+          <button>Pay securely with Paystack →</button>
+        </form>
+        <form class="section"
+              action="{% url 'cancel_order' order.pk %}"
+              method="post">
+          {% csrf_token %}
+          <button class="link">Cancel / request cancellation</button>
+        </form>
+      {% endif %}
+      <p class="section">
+        <a href="{% url 'dashboard' %}">← My dashboard</a>
+      </p>
+    </aside>
+  </div>
+{% endblock %}

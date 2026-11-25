@@ -1,0 +1,22 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block content %}
+  <section class="form-card card">
+    <span class="eyebrow">Sabi Zobo community</span>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ intro }}</p>
+    {% if geolocation %}
+      <button type="button" class="button secondary" id="locate">Use my current location</button>
+      <p id="location-status" role="status"></p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}<button type="submit">{{ button|default:'Save changes' }}</button>
+    </form>
+  </section>
+{% endblock %}
+{% block scripts %}
+  {% if geolocation %}
+    <script src="{% static 'store/location.js' %}" defer></script>
+  {% endif %}
+{% endblock %}

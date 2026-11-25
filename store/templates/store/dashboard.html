@@ -1,72 +1,156 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard - Zobo</title>
-</head>
-<body>
-    <h1>Welcome, {{ request.user.username }}</h1>
-    <p><a href="{% url 'product_page' %}">Shop</a> | <a href="{% url 'logout' %}">Logout</a></p>
-
-    <hr>
-        <h2>My Wallet</h2>
-    <p>Pending balance: ₦{{ wallet.pending_balance }}</p>
-    <p>Available balance: ₦{{ wallet.available_balance }}</p>
-
-    <h3>Wallet History</h3>
-    <table border="1" cellpadding="8">
-        <tr>
+{% extends "store/base.html" %}
+{% block content %}
+  <span class="eyebrow">Your everyday rewards</span>
+  <h1>Hello, {{ user.username }}.</h1>
+  <p class="muted">A refreshing sip. A growing balance. Welcome to your Sabi Zobo space.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="muted">Available rewards</span>
+      <div class="stat">₦{{ wallet.available_balance }}</div>
+      <span class="badge">Ready for the next payout run</span>
+    </div>
+    <div class="card">
+      <span class="muted">Rewards on hold</span>
+      <div class="stat">₦{{ wallet.pending_balance }}</div>
+      <small>Unlock five days after collection</small>
+    </div>
+    <div class="card">
+      <span class="muted">Friends you've referred</span>
+      <div class="stat">{{ referral_count }}</div>
+      <small>Good things are better shared.</small>
+    </div>
+  </div>
+  <section class="section card">
+    <h2>Your orders</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Product</th>
+            <th>Pickup partner</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td>
+                <a href="{% url 'order_detail' order.pk %}">#{{ order.pk }}</a>
+              </td>
+              <td>{{ order.product.name }}</td>
+              <td>{{ order.vendor.business_name|default:'Contact support' }}</td>
+              <td>₦{{ order.price_paid }}</td>
+              <td>
+                <span class="badge">{{ order.get_status_display }}</span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="empty">Your first refreshing reward is waiting. <a href="{% url 'product_page' %}">Visit the shop</a>.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      {% if orders.has_previous %}
+        <a href="?orders={{ orders.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% if orders.has_next %}
+        <a href="?orders={{ orders.next_page_number }}">More orders →</a>
+      {% endif %}
+    </div>
+  </section>
+  <div class="grid section">
+    <section class="card">
+      <h2>Share the refreshment</h2>
+      <p class="muted">Earn referral rewards on your friends' collected orders. Share your personal signup link.</p>
+      <code>
+      {{ referral_link }}</code>
+    </section>
+    <section class="card">
+      <h2>Payout account</h2>
+      {% if user.account_number %}
+        <p>
+          {{ user.bank_name }} · {{ user.account_name }}
+          <br>
+          Account ending {{ user.account_number|slice:'-4:' }}
+        </p>
+      {% else %}
+        <p class="muted">Add a verified bank account to receive rewards.</p>
+      {% endif %}
+      <a href="{% url 'bank_details' %}">Manage payout account →</a>
+      <p class="muted section">₦1,000 minimum · 10% payout fee · Admin-approved payout runs.</p>
+    </section>
+  </div>
+  <section class="section card">
+    <h2>Reward activity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
             <th>Type</th>
             <th>Amount</th>
             <th>Status</th>
             <th>Date</th>
-        </tr>
-        {% for t in transactions %}
-        <tr>
-            <td>{{ t.get_type_display }}</td>
-            <td>₦{{ t.amount }}</td>
-            <td>{{ t.get_status_display }}</td>
-            <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4">No wallet activity yet.</td></tr>
-        {% endfor %}
-    </table>
-
-    <hr>
-    <h2>Payout Account</h2>
-    {% if request.user.account_number %}
-        <p>{{ request.user.bank_name }} — {{ request.user.account_name }} (ending {{ request.user.account_number|slice:"-4:" }})</p>
-        <p><a href="{% url 'bank_details' %}">Change</a></p>
-    {% else %}
-        <p>No payout account yet. <a href="{% url 'bank_details' %}">Add your bank details</a> to receive your monthly payout.</p>
-    {% endif %}
-
-    <hr>
-    <h2>My Referrals</h2>
-    <p>Your referral link: <code>{{ referral_link }}</code></p>
-    <p>People you've referred: {{ referral_count }}</p>
-
-    <hr>
-    <h2>My Orders</h2>
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Order ID</th>
-            <th>Product</th>
-            <th>Amount Paid</th>
-            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+            <tr>
+              <td>{{ t.get_type_display }}</td>
+              <td>₦{{ t.amount }}</td>
+              <td>{{ t.get_status_display }}</td>
+              <td>{{ t.created_at|date:'d M Y' }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="empty">Your collected orders and referrals will appear here.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      {% if transactions.has_previous %}
+        <a href="?page={{ transactions.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% if transactions.has_next %}
+        <a href="?page={{ transactions.next_page_number }}">More activity →</a>
+      {% endif %}
+    </div>
+  </section>
+  <section class="section card">
+    <h2>Payout history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
             <th>Date</th>
-        </tr>
-        {% for order in orders %}
-        <tr>
-            <td>#{{ order.id }}</td>
-            <td>{{ order.product.name }}</td>
-            <td>₦{{ order.price_paid }}</td>
-            <td>{{ order.status }}</td>
-            <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5">No orders yet.</td></tr>
-        {% endfor %}
-    </table>
-</body>
-</html>
+            <th>Gross</th>
+            <th>Fee</th>
+            <th>Net</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payout in payouts %}
+            <tr>
+              <td>{{ payout.created_at|date:'d M Y' }}</td>
+              <td>₦{{ payout.gross_amount }}</td>
+              <td>₦{{ payout.commission_deducted }}</td>
+              <td>₦{{ payout.net_amount }}</td>
+              <td>{{ payout.status|capfirst }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="empty">No payouts yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
