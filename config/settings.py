@@ -121,3 +121,7 @@ EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Sabi Zobo <noreply@example.com>")
 SUPPORT_EMAIL = config("SUPPORT_EMAIL", default="")
+
+# Persist MEDIA_ROOT on a production volume; WhiteNoise only serves static assets.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = Path(config("MEDIA_ROOT", default=str(BASE_DIR / "media")))

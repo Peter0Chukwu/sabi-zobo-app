@@ -1,5 +1,8 @@
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 
 from .models import (
     AuditEvent,
@@ -30,9 +33,44 @@ class ReadOnlyAdmin(admin.ModelAdmin):
         return False
 
 
+class ProductAdminForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ["name", "description", "image", "price", "cost_price", "is_active"]
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if (
+            image
+            and getattr(image, "image", None)
+            and image.image.format not in ("JPEG", "PNG", "WEBP")
+        ):
+            raise forms.ValidationError("Use a JPEG, PNG or WebP image.")
+        return image
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ["name", "price", "cost_price", "is_active"]
+    form = ProductAdminForm
+    readonly_fields = ["reward_breakdown"]
+    fields = [
+        "name",
+        "description",
+        "image",
+        "cost_price",
+        "price",
+        "reward_breakdown",
+        "is_active",
+    ]
+
+    @admin.display(description="Automatically calculated rewards")
+    def reward_breakdown(self, obj):
+        return mark_safe(render_to_string("admin/store/product/reward_breakdown.html"))
+
+    class Media:
+        js = ["store/product-rewards.js"]
+
     list_filter = ["is_active"]
     search_fields = ["name"]
 

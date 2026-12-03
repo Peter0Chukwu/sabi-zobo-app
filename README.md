@@ -92,3 +92,9 @@ Configure jobs using the same image and production environment as the web app:
 ## Before production
 
 Read [Northflank deployment](docs/NORTHFLANK.md), [operations](docs/OPERATIONS.md) and [legacy database migration](docs/MIGRATION.md). This is a tested pickup-store release, not a claim of completed legal review, payment-provider certification or live launch. Configure support, approve actual vendors, count stock, verify SMTP, run end-to-end Paystack test payments/transfers and review policies with the business before accepting money.
+
+### Product prices, reward preview and images
+
+Authorised admins can add products at `/admin/store/product/add/`. Enter **cost price** and **selling / listing price**; the read-only reward breakdown updates as you type. The server remains authoritative and fixes rewards on each order; no manual reward entry is required. Images are optional JPEG/PNG/WebP files up to 5 MB. Old products without images keep the placeholder.
+
+After updating an existing local installation, install `requirements.txt` again (Pillow is required) and apply the new image-field migration to your **local preview database**. Back up and review the migration checklist before touching an existing remote database. See `docs/NORTHFLANK.md` for persistent production media storage requirements.

@@ -21,3 +21,9 @@ No deployment or cloud-resource creation is performed by this repository.
 10. Review public support/policy content, product descriptions/prices, physical vendor stock, backup recovery, privacy/retention requirements, ingress IP rate limits, logging/monitoring, access permissions and SMTP deliverability. Only then switch to live keys and repeat the provider's go-live checklist.
 
 Do not log secrets, bank account numbers or pickup codes. Access logs contain callback references; restrict access and retention. Product images are CSS illustrations, not real product photography. Replace branding/content as needed before public launch.
+
+## Uploaded product images
+
+Product images are optional JPEG/PNG/WebP uploads (maximum 5 MB), separate from collected static assets. Local development serves `/media/` automatically when `DEBUG=True`.
+
+Before production uploads, mount persistent storage at `MEDIA_ROOT` (for example `/app/media`) and arrange a media server/reverse-proxy route for `/media/`, or configure Django's default storage to use an object-storage backend. The media volume must be writable by container UID 10001. WhiteNoise does **not** serve uploaded media, and ephemeral container storage will lose uploads on redeployment. Do not enable DEBUG in production to serve images. This change does not automatically configure Supabase Storage or any remote bucket.

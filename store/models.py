@@ -2,6 +2,7 @@ import uuid
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
@@ -11,10 +12,21 @@ def reference():
     return f"zobo-{uuid.uuid4().hex}"
 
 
+def validate_product_image(file):
+    if file.size > 5 * 1024 * 1024:
+        raise ValidationError("Product images must be 5 MB or smaller.")
+
+
 class Product(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    image = models.ImageField(
+        upload_to="products/%Y/%m/",
+        blank=True,
+        validators=[validate_product_image],
+        help_text="Optional JPEG, PNG or WebP, up to 5 MB.",
+    )
+    price = models.DecimalField("selling / listing price", max_digits=10, decimal_places=2)
     cost_price = models.DecimalField(max_digits=10, decimal_places=2)
     # Retained for historical audit only. New orders use the agreed fixed split.
     cashback_percent = models.DecimalField(
