@@ -12,10 +12,10 @@
   <body>
     <header>
       <nav aria-label="Main navigation">
-        <a class="brand" href="{% url 'product_page' %}">sabi<span>zobo.</span>
-        </a>
+        <a class="brand" href="{% url 'product_page' %}"><img src="{% static 'store/brand/logo.png' %}" alt="Sabi Zobo — Pure Goodness in Every Sip" width="165" height="100"></a>
         <a href="{% url 'product_page' %}">The shop</a>
         {% if user.is_authenticated %}
+          <span class="session-label">Hello, {{ user.username }}</span>
           <a href="{% url 'dashboard' %}">My dashboard</a>
           {% if user.vendor %}
             <a href="{% url 'vendor_dashboard' %}">Partner dashboard</a>

@@ -18,3 +18,10 @@ htmlcov/
 /exports/
 
 /media/
+
+.venv312/
+.venv-broken/
+.env.*
+!.env.example
+/exports/
+/sabi-zobo-app-source.zip

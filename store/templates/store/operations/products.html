@@ -1,0 +1,25 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <div class="section-head"><div><span class="eyebrow">Catalogue</span><h1>Your products.</h1></div>{% if perms.store.add_product %}<a class="button" href="{% url 'operations_product_add' %}">+ Add product</a>{% endif %}</div>
+  <form method="get" class="actions">
+    <label for="search">Search products</label><input id="search"
+                                                      name="q"
+                                                      value="{{ query }}"><button>Search</button>
+  </form>
+  <div class="grid section">
+    {% for product in products %}
+      <article class="card">
+        {% if product.image %}
+          <img class="product-image"
+               src="{{ product.image.url }}"
+               alt="{{ product.name }}">
+        {% endif %}
+        <span class="badge">{{ product.is_active|yesno:'Published,Unpublished' }}</span>
+        <h3>{{ product.name }}</h3>
+        <p class="price">₦{{ product.price }}</p>
+        <p class="muted">Production ₦{{ product.cost_price }} · Buyer reward ₦{{ product.cashback_amount }}</p>
+        {% if perms.store.change_product %}<a class="button secondary"
+                                              href="{% url 'operations_product_edit' product.pk %}">Edit product</a>{% endif %}
+      </article>{% empty %}<div class="card">No matching products. Add your first product to get started.</div>{% endfor %}</div>
+    {% include "store/operations/pagination.html" with page=products %}
+{% endblock %}

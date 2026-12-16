@@ -382,7 +382,7 @@ class StoreTests(TestCase):
         ]:
             with patch("store.views.get_banks", return_value=[]):
                 self.assertEqual(self.client.get(url).status_code, 200, url)
-        self.assertEqual(self.client.get("/operations/").status_code, 302)
+        self.assertEqual(self.client.get("/operations/").status_code, 403)
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(f"/orders/{o.pk}/").status_code, 404)
         self.assertEqual(self.client.post(f"/orders/{o.pk}/pickup-code/").status_code, 404)

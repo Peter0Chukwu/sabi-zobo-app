@@ -98,3 +98,27 @@ Read [Northflank deployment](docs/NORTHFLANK.md), [operations](docs/OPERATIONS.m
 Authorised admins can add products at `/admin/store/product/add/`. Enter **cost price** and **selling / listing price**; the read-only reward breakdown updates as you type. The server remains authoritative and fixes rewards on each order; no manual reward entry is required. Images are optional JPEG/PNG/WebP files up to 5 MB. Old products without images keep the placeholder.
 
 After updating an existing local installation, install `requirements.txt` again (Pillow is required) and apply the new image-field migration to your **local preview database**. Back up and review the migration checklist before touching an existing remote database. See `docs/NORTHFLANK.md` for persistent production media storage requirements.
+
+## Custom management workspace — UI update
+
+Admins should sign in at `/accounts/login/` and open `/operations/`, not `/admin/`.
+Staff logins open the branded operations overview; vendors open their partner dashboard;
+customers open their personal dashboard. Additional permissions are still required for
+individual management sections, even for staff users.
+
+This update delivers the first agreed phase: custom operations navigation, overview,
+product search/listing, product creation/editing with image validation and live reward
+preview, and permission-protected read-only lists for orders, vendors, inventory,
+customers, payouts, rewards and audit events. Those other lists do **not yet replace**
+the corresponding management actions in Django admin. Approval, stock adjustment,
+refund, user-account control and payout action forms remain the next phase. Django
+admin remains a restricted maintenance fallback at `/admin/`.
+
+The original supplied logo is included unchanged (including its visible checkerboard
+background). A clean transparent logo file can replace it later. The storefront hero
+uses an AI-generated photographic-style zobo bottle, not actual product photography;
+it is labelled as such. Use a photo of the real product before public commercial launch.
+
+No database schema changes are needed for this UI update. Existing requirements and
+migration setup still apply when installing over an older source version. Never overwrite
+your `.env`, database or media directory while updating source files.
