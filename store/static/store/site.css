@@ -102,10 +102,49 @@ small {
 .hero p {
   max-width: 490px;
 }
-
-
-
-
+.bottle-scene {
+  height: 340px;
+  border-radius: 160px 160px 20px 20px;
+  background: #eedbdc;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.bottle {
+  width: 115px;
+  height: 235px;
+  background: linear-gradient(90deg, #50102d, #9f315b 45%, #54112f);
+  border-radius: 30px 30px 20px 20px;
+  box-shadow: 15px 20px 30px #631d3b30;
+  position: relative;
+  transform: rotate(10deg);
+}
+.bottle:before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  left: 31px;
+  width: 53px;
+  height: 30px;
+  background: #d8b277;
+  border-radius: 8px 8px 0 0;
+}
+.bottle:after {
+  content: "SABI\A ZOBO\A Naturally refreshing";
+  white-space: pre;
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  background: #f8eee1;
+  color: var(--plum);
+  text-align: center;
+  font:
+    bold 22px/1.3 Georgia,
+    serif;
+  padding: 15px 0;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -182,7 +221,7 @@ button.link {
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 30px;
-  background: #edf5e9;
+  background: #f2e7eb;
   color: var(--plum);
   display: inline-block;
 }
@@ -320,7 +359,9 @@ code {
   .hero {
     padding-top: 0;
   }
-
+  .bottle-scene {
+    height: 270px;
+  }
   .steps {
     grid-template-columns: 1fr;
   }

@@ -14,6 +14,9 @@ staticfiles/
 .ruff_cache/
 htmlcov/
 
+.env.local-backup
+.venv312/
+
 # Downloadable source bundles (not source-controlled)
 /exports/
 
