@@ -26,7 +26,14 @@ def signup_view(request):
 def login_view(request):
     form = AuthenticationForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
-        login(request, form.get_user())
+        user = form.get_user()
+        login(request, user)
+        if user.is_staff:
+            return redirect("analytics")
+        from store.models import Vendor
+
+        if Vendor.objects.filter(user=user).exists():
+            return redirect("vendor_dashboard")
         return redirect("dashboard")
     return render(request, "accounts/login.html", {"form": form})
 

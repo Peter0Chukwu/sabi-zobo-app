@@ -1,0 +1,15 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <span class="eyebrow">Store operations</span>
+  <h1>{{ section|title }}</h1>
+  <p class="muted">Read-only operational records. Management actions for this section are still being brought into this workspace; product creation and editing are available now.</p>
+  <form method="get" class="actions">
+    <label for="search">Search</label><input id="search" name="q" value="{{ query }}"><button>Search</button>
+  </form>
+  <div class="card section table-wrap"><table><thead><tr>{% for heading in headings %}<th>{{ heading }}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell|default_if_none:'—' }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="10">No matching records.</td></tr>{% endfor %}
+    </tbody>
+    </table>
+  </div>
+  {% include "store/operations/pagination.html" %}
+{% endblock %}

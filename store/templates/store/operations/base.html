@@ -1,0 +1,24 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <div class="ops-shell">
+    <aside class="ops-sidebar" aria-label="Operations navigation">
+      <span class="eyebrow">Management workspace</span>
+      <h2>Store control.</h2>
+      <a href="{% url 'analytics' %}">Overview</a>
+      {% if perms.store.view_product %}<a href="{% url 'operations_products' %}">Products</a>{% endif %}
+      {% if perms.store.view_order %}<a href="{% url 'operations_records' 'orders' %}">Orders</a>{% endif %}
+      {% if perms.store.view_vendor %}<a href="{% url 'operations_records' 'vendors' %}">Vendors</a>{% endif %}
+      {% if perms.store.view_inventory %}<a href="{% url 'operations_records' 'inventory' %}">Inventory</a>{% endif %}
+      {% if perms.accounts.view_user %}<a href="{% url 'operations_records' 'customers' %}">Customers</a>{% endif %}
+      {% if perms.store.view_wallettransaction %}<a href="{% url 'operations_records' 'rewards' %}">Rewards</a>{% endif %}
+      {% if perms.store.view_payoutbatch %}<a href="{% url 'operations_records' 'payouts' %}">Payouts</a>{% endif %}
+      {% if perms.store.view_auditevent %}<a href="{% url 'operations_records' 'activity' %}">Activity</a>{% endif %}
+      <hr>
+      <small>Signed in as <strong>{{ user.username }}</strong></small>
+      <a href="{% url 'dashboard' %}">My personal purchases ↗</a>
+    </aside>
+    <div class="ops-content">
+      {% block operations_content %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

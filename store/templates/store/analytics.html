@@ -1,13 +1,10 @@
-{% extends "store/base.html" %}
-{% block content %}
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
   <span class="eyebrow">Store operations / All-time collected orders</span>
   <h1>The bigger picture.</h1>
   <div class="actions">
-    <a class="button" href="{% url 'admin:index' %}">Manage store →</a>
-    <a class="button secondary"
-       href="{% url 'admin:store_vendor_changelist' %}">Review vendors</a>
-    <a class="button secondary"
-       href="{% url 'admin:store_payoutbatch_changelist' %}">Manage payouts</a>
+    {% if perms.store.add_product %}<a class="button" href="{% url 'operations_product_add' %}">+ Add product</a>{% endif %}
+    {% if perms.store.view_product %}<a class="button secondary" href="{% url 'operations_products' %}">Manage products</a>{% endif %}
   </div>
   <div class="grid section">
     <div class="card">

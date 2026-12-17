@@ -1,4 +1,5 @@
 {% extends "store/base.html" %}
+{% load static %}
 {% block content %}
   <section class="hero">
     <div>
@@ -11,11 +12,7 @@
       <p class="muted">Refreshing zobo, right around the corner. Order online, collect from a local pickup partner, and earn cashback with every bottle.</p>
       <a class="button" href="#shop">Find your refreshment ↗</a>
     </div>
-    <div class="bottle-scene"
-         role="img"
-         aria-label="Illustration of a Sabi Zobo bottle">
-      <div class="bottle"></div>
-    </div>
+    <figure class="hero-photo"><img src="{% static 'store/zobo-hero.jpg' %}" alt="Ruby-red zobo in a chilled bottle with hibiscus and leaves" width="800" height="1000"><figcaption>Serving inspiration · AI-generated product visual</figcaption></figure>
   </section>
   <section id="shop">
     <div class="section-head">

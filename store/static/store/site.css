@@ -384,3 +384,30 @@ code {
 }
 
 .product-image { display: block; width: 100%; height: 220px; object-fit: contain; border-radius: 10px; background: #f3e5e7; margin-bottom: 24px; }
+
+/* Sabi Zobo identity: leaf green, hibiscus red, warm gold. */
+:root { --ink:#152b1b; --plum:#07652b; --berry:#bd1724; --cream:#fffdf7; --line:#e1e8db; --muted:#596b5e; --green:#07652b; }
+header { border-top:4px solid #bd1724; }
+.brand img { display:block; width:165px; height:100px; object-fit:contain; }
+nav { padding-top:8px; padding-bottom:8px; gap:20px; }
+.hero { gap:55px; }
+.hero-photo { margin:0; position:relative; }
+.hero-photo img { width:100%; height:460px; object-fit:cover; border-radius:140px 140px 20px 20px; border-bottom:5px solid #dcad29; }
+.hero-photo figcaption { font-size:11px; color:var(--muted); text-align:center; }
+.badge { background:#edf5e9; color:#095c2a; }
+.product-art { background:linear-gradient(135deg,#e9f2e5,#faece7); color:#a01122; }
+.button:hover, button:hover { background:#094b25; color:white; }
+.session-label { color:var(--muted); font-size:13px; }
+.ops-shell { display:grid; grid-template-columns:215px minmax(0,1fr); gap:32px; align-items:start; }
+.ops-sidebar { background:#083d22; padding:25px 20px; border-radius:14px; color:white; position:sticky; top:20px; }
+.ops-sidebar h2 { font-size:25px; margin:12px 0 24px; }
+.ops-sidebar .eyebrow { color:#f5d36c; font-size:10px; }
+.ops-sidebar a { display:block; padding:9px 12px; color:#fff; border-radius:5px; text-decoration:none; }
+.ops-sidebar a:hover { background:#ffffff1c; }
+.ops-sidebar small { color:#e7eee7; display:block; margin:18px 0; }
+.ops-content { min-width:0; }
+.ops-content h1 { font-size:43px; }
+.ops-content .actions input { width:auto; flex:1; min-width:140px; }
+#reward-preview { background:#f2f7ed; padding:20px; border-radius:10px; margin-top:25px; }
+#reward-error { color:#ae1724; }
+@media(max-width:800px) { .ops-shell { grid-template-columns:1fr; } .ops-sidebar { position:static; } .ops-sidebar a { display:inline-block; } .hero-photo img { height:360px; } nav { gap:14px; } }

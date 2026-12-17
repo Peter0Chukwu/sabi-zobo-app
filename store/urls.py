@@ -1,8 +1,12 @@
 from django.urls import path
 
-from . import views
+from . import views, operations
 
 urlpatterns = [
+    path("operations/products/", operations.products, name="operations_products"),
+    path("operations/products/add/", operations.product_edit, name="operations_product_add"),
+    path("operations/products/<int:pk>/edit/", operations.product_edit, name="operations_product_edit"),
+    path("operations/records/<str:section>/", operations.records, name="operations_records"),
     path("how-it-works/", views.how_it_works, name="how_it_works"),
     path("", views.product_page, name="product_page"),
     path("checkout/", views.checkout_view, name="checkout"),

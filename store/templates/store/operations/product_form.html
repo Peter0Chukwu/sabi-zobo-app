@@ -1,0 +1,14 @@
+{% extends "store/operations/base.html" %}
+{% load static %}
+{% block operations_content %}
+  <span class="eyebrow">Catalogue / {% if product %}Edit{% else %}New product{% endif %}</span>
+  <h1>{% if product %}Refresh your listing.{% else %}Something good to share.{% endif %}</h1>
+  <div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+    {% include "admin/store/product/reward_breakdown.html" %}
+    <div class="actions section"><button>Save product</button><a href="{% url 'operations_products' %}">Cancel</a></div>
+    </form>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'store/product-rewards.js' %}" defer></script>
+{% endblock %}

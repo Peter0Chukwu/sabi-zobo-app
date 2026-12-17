@@ -5,7 +5,6 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -272,7 +271,10 @@ def vendor_apply(request):
 
 @login_required
 def vendor_dashboard(request):
-    vendor = get_object_or_404(Vendor, user=request.user)
+    vendor = Vendor.objects.filter(user=request.user).first()
+    if not vendor:
+        messages.info(request, "Apply to become a pickup partner to open your workspace.")
+        return redirect("vendor_apply")
     form = PickupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -300,8 +302,16 @@ def vendor_dashboard(request):
     )
 
 
-@staff_member_required
+@login_required
 def analytics(request):
+    from django.core.exceptions import PermissionDenied
+
+    if (
+        not request.user.is_active
+        or not request.user.is_staff
+        or not request.user.has_perm("store.view_order")
+    ):
+        raise PermissionDenied
     delivered = Order.objects.filter(status="delivered")
     totals = delivered.aggregate(
         revenue=Sum("price_paid"),
