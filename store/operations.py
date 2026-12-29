@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .admin import ProductAdminForm
 from .models import AuditEvent, Inventory, Order, PayoutBatch, Product, Vendor, WalletTransaction
+from .upload_errors import UPLOAD_ERRORS, report_upload_failure
 
 
 def operator_required(permission):
@@ -59,15 +60,26 @@ def _product_edit(request, pk):
         instance=product,
     )
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            product = form.save()
-            AuditEvent.objects.create(
-                actor=request.user,
-                action="product.updated" if pk else "product.created",
-                detail=f"Product {product.pk}; published={product.is_active}",
+        try:
+            with transaction.atomic():
+                product = form.save()
+                AuditEvent.objects.create(
+                    actor=request.user,
+                    action="product.updated" if pk else "product.created",
+                    detail=f"Product {product.pk}; published={product.is_active}",
+                )
+        except UPLOAD_ERRORS as exc:
+            if not request.FILES.get("image"):
+                raise
+            report_upload_failure(exc)
+            form.add_error(
+                "image",
+                "Image storage could not save the upload. Product changes were not saved. "
+                "Check storage configuration and reselect the image before retrying.",
             )
-        messages.success(request, "Product saved. Existing order rewards are unchanged.")
-        return redirect("operations_products")
+        else:
+            messages.success(request, "Product saved. Existing order rewards are unchanged.")
+            return redirect("operations_products")
     return render(request, "store/operations/product_form.html", {"form": form, "product": product})
 
 

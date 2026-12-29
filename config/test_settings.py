@@ -11,3 +11,4 @@ STORAGES = {
 }
 PAYSTACK_SECRET_KEY = "test-secret"
 PUBLIC_BASE_URL = "http://testserver"
+MEDIA_STORAGE_BACKEND = "local"

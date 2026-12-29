@@ -26,6 +26,7 @@ class ProductAdminTests(TestCase):
         Image.new("RGB", (8, 8), "red").save(output, format=kind)
         return SimpleUploadedFile("product." + kind.lower(), output.getvalue())
 
+    @override_settings(DEBUG=True)
     def test_upload_and_storefront_display(self):
         self.client.force_login(self.admin)
         response = self.client.post(

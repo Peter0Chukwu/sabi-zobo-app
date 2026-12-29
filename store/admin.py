@@ -1,6 +1,8 @@
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
@@ -16,6 +18,7 @@ from .models import (
 )
 from .payouts import check_status, reject_payout, send_payout
 from .services import close_order
+from .upload_errors import UPLOAD_ERRORS, report_upload_failure
 
 admin.site.site_header = "Sabi Zobo · Operations"
 admin.site.site_title = "Sabi Zobo"
@@ -41,6 +44,15 @@ class ProductAdminForm(forms.ModelForm):
     def clean_image(self):
         image = self.cleaned_data.get("image")
         if (
+            self.files.get("image")
+            and not settings.DEBUG
+            and settings.MEDIA_STORAGE_BACKEND == "local"
+        ):
+            raise forms.ValidationError(
+                "Image uploads are not configured for this hosted site. Configure Supabase Storage first, "
+                "or remove the image to save the product without one."
+            )
+        if (
             image
             and getattr(image, "image", None)
             and image.image.format not in ("JPEG", "PNG", "WEBP")
@@ -51,6 +63,21 @@ class ProductAdminForm(forms.ModelForm):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except UPLOAD_ERRORS as exc:
+            if not request.FILES.get("image"):
+                raise
+            report_upload_failure(exc)
+            self.message_user(
+                request,
+                "Image storage could not save the upload. Product changes were not saved. "
+                "Check storage configuration and reselect the image before retrying.",
+                level=messages.ERROR,
+            )
+            return redirect(request.path)
+
     list_display = ["name", "price", "cost_price", "is_active"]
     form = ProductAdminForm
     readonly_fields = ["reward_breakdown"]
