@@ -1,0 +1,10 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <div class="section-head"><div><span class="eyebrow">Physical distribution</span><h1>Inventory.</h1></div>{% if perms.store.add_inventory and perms.store.change_inventory %}<a class="button" href="{% url 'operations_inventory_allocate' %}">+ Allocate received stock</a>{% endif %}</div>
+  <p class="muted">Available units exclude reserved orders. Record physical deliveries, breakage and corrections; do not subtract collected orders again.</p>
+  <form method="get" class="actions">
+    <label for="q">Product or vendor</label><input id="q" name="q" value="{{ query }}"><button>Search</button>
+  </form>
+  <div class="section card table-wrap"><table><thead><tr><th>Vendor</th><th>Product</th><th>Available units</th><th>Action</th></tr></thead><tbody>{% for stock in inventory %}<tr><td>{{ stock.vendor.business_name }}</td><td>{{ stock.product.name }}</td><td>{{ stock.quantity }}</td><td>{% if perms.store.change_inventory %}<a href="{% url 'operations_inventory_adjust' stock.pk %}">Adjust stock</a>{% else %}Read only{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No matching inventory.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "store/operations/pagination.html" with page=inventory %}
+{% endblock %}

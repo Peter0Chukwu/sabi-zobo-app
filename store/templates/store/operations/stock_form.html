@@ -1,0 +1,5 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <a href="{% url 'operations_inventory' %}">← Inventory</a><h1>{{ title }}</h1>
+  <div class="card">{% if stock %}<h2>{{ stock.product.name }} · {{ stock.vendor.business_name }}</h2><p>Currently available: <strong>{{ stock.quantity }}</strong> unreserved units.</p>{% endif %}<p class="muted">This changes inventory only, not sales or reward balances. All changes record your username and reason. Check physical stock before submitting. Do not repeat a successful allocation.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirm stock change</button></form></div>
+{% endblock %}

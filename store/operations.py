@@ -130,6 +130,10 @@ SECTIONS = {
 
 
 def records(request, section):
+    if section == "vendors":
+        return redirect("operations_vendors")
+    if section == "inventory":
+        return redirect("operations_inventory")
     if section not in SECTIONS:
         from django.http import Http404
 
@@ -165,3 +169,145 @@ def records(request, section):
         )
 
     return show(request)
+
+
+@operator_required("store.view_vendor")
+def vendor_list(request):
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+    vendors = Vendor.objects.select_related("user").order_by("-created_at")
+    if query:
+        vendors = vendors.filter(
+            Q(business_name__icontains=query)
+            | Q(city__icontains=query)
+            | Q(user__username__icontains=query)
+        )
+    if status in dict(Vendor.STATUS_CHOICES):
+        vendors = vendors.filter(status=status)
+    return render(
+        request,
+        "store/operations/vendors.html",
+        {
+            "vendors": Paginator(vendors, 20).get_page(request.GET.get("page")),
+            "query": query,
+            "status": status,
+            "statuses": Vendor.STATUS_CHOICES,
+        },
+    )
+
+
+@operator_required("store.view_vendor")
+def vendor_detail(request, pk):
+    from django.core.exceptions import ValidationError
+
+    from .forms import VendorStatusForm
+    from .vendor_management import change_vendor_status
+
+    vendor = get_object_or_404(Vendor.objects.select_related("user"), pk=pk)
+    if request.method == "POST" and not request.user.has_perm("store.change_vendor"):
+        raise PermissionDenied
+    form = VendorStatusForm(
+        request.POST if request.method == "POST" else None,
+        initial={
+            "expected_status": vendor.status,
+            "status": "approved" if vendor.status != "approved" else "suspended",
+        },
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            change_vendor_status(request.user, pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(
+                request, "Vendor status updated. Existing paid orders are not reassigned."
+            )
+            return redirect("operations_vendor_detail", pk=pk)
+    return render(
+        request,
+        "store/operations/vendor_detail.html",
+        {
+            "vendor": vendor,
+            "form": form,
+            "inventory": Inventory.objects.filter(vendor=vendor).select_related("product"),
+            "paid_orders": Order.objects.filter(vendor=vendor, status="paid").count(),
+        },
+    )
+
+
+@operator_required("store.view_inventory")
+def inventory_list(request):
+    query = request.GET.get("q", "").strip()
+    items = Inventory.objects.select_related("vendor", "product").order_by(
+        "vendor__business_name", "product__name"
+    )
+    if query:
+        items = items.filter(
+            Q(vendor__business_name__icontains=query) | Q(product__name__icontains=query)
+        )
+    return render(
+        request,
+        "store/operations/inventory.html",
+        {"inventory": Paginator(items, 25).get_page(request.GET.get("page")), "query": query},
+    )
+
+
+@operator_required("store.change_inventory")
+def inventory_adjust(request, pk):
+    from django.core.exceptions import ValidationError
+
+    from .forms import InventoryAdjustmentForm
+    from .vendor_management import adjust_inventory
+
+    stock = get_object_or_404(Inventory.objects.select_related("vendor", "product"), pk=pk)
+    form = InventoryAdjustmentForm(
+        request.POST if request.method == "POST" else None,
+        initial={"expected_quantity": stock.quantity},
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            adjust_inventory(request.user, stock.vendor_id, stock.product_id, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(request, "Stock adjustment recorded.")
+            return redirect("operations_inventory")
+    return render(
+        request,
+        "store/operations/stock_form.html",
+        {"form": form, "title": "Adjust available stock", "stock": stock},
+    )
+
+
+@operator_required("store.add_inventory")
+@operator_required("store.change_inventory")
+def inventory_allocate(request):
+    from django.core.exceptions import ValidationError
+
+    from .forms import StockAllocationForm
+    from .vendor_management import adjust_inventory
+
+    form = StockAllocationForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            adjust_inventory(
+                request.user,
+                data["vendor"].pk,
+                data["product"].pk,
+                data["quantity"],
+                data["reason"],
+                submission_id=data["submission_id"],
+            )
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(
+                request, "Stock received and allocated. Available units have been increased."
+            )
+            return redirect("operations_inventory")
+    return render(
+        request,
+        "store/operations/stock_form.html",
+        {"form": form, "title": "Allocate received stock"},
+    )
