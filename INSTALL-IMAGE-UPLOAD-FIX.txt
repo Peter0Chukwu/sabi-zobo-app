@@ -1,0 +1,18 @@
+Sabi Zobo - isolated image-upload fix
+
+Contains 13 changed files only, with paths preserved. Not a full project.
+Back up local source changes first. Extract CONTENTS into the existing repository
+root beside manage.py, replacing matching source files. Preserve your real .env,
+database, virtual environment and media files. .env.example is only a template;
+DO NOT copy it over .env.
+
+Install the new dependency:
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
+
+Follow docs/IMAGE_STORAGE.md for private Supabase bucket creation, S3 credentials
+and Render variables. Database credentials do not change. No migration is needed.
+Live bucket upload still needs verification; automated tests used mocks.
+
+Review git status/diff, commit the extracted changes from your local main branch
+if appropriate, and push. Keep this ZIP outside the repository. Redeploy Render
+after storage is configured. Existing local images need manual re-upload.

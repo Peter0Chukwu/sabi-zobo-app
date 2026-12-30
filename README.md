@@ -122,3 +122,11 @@ it is labelled as such. Use a photo of the real product before public commercial
 No database schema changes are needed for this UI update. Existing requirements and
 migration setup still apply when installing over an older source version. Never overwrite
 your `.env`, database or media directory while updating source files.
+
+### Hosted product-image storage
+
+See [Supabase image storage setup](docs/IMAGE_STORAGE.md). Set
+`MEDIA_STORAGE_BACKEND=supabase` and the S3 connection variables from that guide.
+Production local-file image uploads are blocked to avoid losing images on Render
+redeployments; local development still supports filesystem media. Existing images
+need manual re-upload. Database credentials and database tables are unchanged.

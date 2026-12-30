@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, operations
+from . import operations, views
 
 urlpatterns = [
     path("operations/products/", operations.products, name="operations_products"),
