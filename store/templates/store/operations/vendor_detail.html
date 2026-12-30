@@ -1,0 +1,22 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <a href="{% url 'operations_vendors' %}">← Vendors</a><h1>{{ vendor.business_name }}</h1>
+  <div class="grid">
+    <section class="card">
+      <span class="badge">{{ vendor.get_status_display }}</span>
+      <h2>Pickup details</h2>
+      <p>
+        Account: {{ vendor.user.username }}
+        <br>
+        {{ vendor.address }}
+        <br>
+        {{ vendor.city }}
+        <br>
+        Phone: {{ vendor.phone }}
+      </p>
+      <p>Coordinates: {{ vendor.latitude }}, {{ vendor.longitude }}</p>
+      <p>Application received: {{ vendor.created_at|date:'d M Y' }}</p>
+    </section>
+  {% if perms.store.change_vendor %}<section class="card"><h2>Review status</h2><p>{{ paid_orders }} paid orders await collection here. Suspension blocks new assignment and pickup confirmation; existing orders are not reassigned. Coordinate with customers before suspending.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirm status change</button></form></section>{% endif %}</div>
+  <section class="section card"><h2>Available inventory</h2>{% for stock in inventory %}<p>{{ stock.product.name }}: <strong>{{ stock.quantity }}</strong> unreserved units {% if perms.store.change_inventory %}<a href="{% url 'operations_inventory_adjust' stock.pk %}">Adjust</a>{% endif %}</p>{% empty %}<p>No inventory allocated.</p>{% endfor %}{% if perms.store.add_inventory and perms.store.change_inventory %}<a class="button" href="{% url 'operations_inventory_allocate' %}">Allocate stock</a>{% endif %}</section>
+{% endblock %}

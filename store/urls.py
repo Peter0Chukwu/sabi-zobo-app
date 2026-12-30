@@ -3,9 +3,26 @@ from django.urls import path
 from . import operations, views
 
 urlpatterns = [
+    path("operations/vendors/", operations.vendor_list, name="operations_vendors"),
+    path("operations/vendors/<int:pk>/", operations.vendor_detail, name="operations_vendor_detail"),
+    path("operations/inventory/", operations.inventory_list, name="operations_inventory"),
+    path(
+        "operations/inventory/allocate/",
+        operations.inventory_allocate,
+        name="operations_inventory_allocate",
+    ),
+    path(
+        "operations/inventory/<int:pk>/adjust/",
+        operations.inventory_adjust,
+        name="operations_inventory_adjust",
+    ),
     path("operations/products/", operations.products, name="operations_products"),
     path("operations/products/add/", operations.product_edit, name="operations_product_add"),
-    path("operations/products/<int:pk>/edit/", operations.product_edit, name="operations_product_edit"),
+    path(
+        "operations/products/<int:pk>/edit/",
+        operations.product_edit,
+        name="operations_product_edit",
+    ),
     path("operations/records/<str:section>/", operations.records, name="operations_records"),
     path("how-it-works/", views.how_it_works, name="how_it_works"),
     path("", views.product_page, name="product_page"),

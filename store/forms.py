@@ -1,6 +1,8 @@
+import uuid
+
 from django import forms
 
-from .models import Vendor
+from .models import Product, Vendor
 
 
 class BankDetailsForm(forms.Form):
@@ -37,3 +39,48 @@ class VendorApplicationForm(forms.ModelForm):
 class PickupForm(forms.Form):
     order_id = forms.IntegerField(min_value=1)
     code = forms.RegexField(regex=r"^[a-fA-F0-9]{8}$", max_length=8, label="Buyer pickup code")
+
+
+class VendorStatusForm(forms.Form):
+    status = forms.ChoiceField(
+        choices=[("approved", "Approve / reactivate"), ("suspended", "Suspend")]
+    )
+    expected_status = forms.ChoiceField(choices=Vendor.STATUS_CHOICES, widget=forms.HiddenInput)
+    reason = forms.CharField(
+        max_length=150,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Record your review or suspension reason. Do not include sensitive documents.",
+    )
+
+
+class InventoryAdjustmentForm(forms.Form):
+    change = forms.IntegerField(
+        min_value=-1000000,
+        max_value=1000000,
+        label="Unit change",
+        help_text="Positive units for stock received; negative units for damage or corrections. Never include reserved orders.",
+    )
+    expected_quantity = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    reason = forms.CharField(max_length=150, widget=forms.Textarea(attrs={"rows": 3}))
+
+    def clean_change(self):
+        change = self.cleaned_data["change"]
+        if change == 0:
+            raise forms.ValidationError("Enter a nonzero adjustment.")
+        return change
+
+
+class StockAllocationForm(forms.Form):
+    submission_id = forms.UUIDField(initial=uuid.uuid4, widget=forms.HiddenInput)
+    vendor = forms.ModelChoiceField(
+        queryset=Vendor.objects.filter(status="approved").order_by("business_name")
+    )
+    product = forms.ModelChoiceField(
+        queryset=Product.objects.filter(is_active=True).order_by("name")
+    )
+    quantity = forms.IntegerField(min_value=1, max_value=1000000)
+    reason = forms.CharField(
+        max_length=150,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Only allocate stock physically received at this location.",
+    )

@@ -130,3 +130,11 @@ See [Supabase image storage setup](docs/IMAGE_STORAGE.md). Set
 Production local-file image uploads are blocked to avoid losing images on Render
 redeployments; local development still supports filesystem media. Existing images
 need manual re-upload. Database credentials and database tables are unchanged.
+
+### Vendor and stock management update
+
+Vendor approval/suspension and stock receipt/adjustment forms are now available in
+the custom operations workspace. See [vendor and inventory guide](docs/VENDOR_INVENTORY.md)
+for permissions, audit behaviour and handling of existing paid pickups. Earlier
+read-only vendor/inventory links redirect to the new screens. No schema migration
+or hosting configuration change is required for this update.

@@ -65,7 +65,7 @@ class OperationsTests(TestCase):
             "rewards",
             "activity",
         ):
-            self.assertEqual(self.client.get(f"/operations/records/{section}/").status_code, 200)
+            self.assertEqual(self.client.get(f"/operations/records/{section}/", follow=True).status_code, 200)
         response = self.client.get("/operations/products/add/")
         self.assertContains(response, "multipart/form-data")
         self.assertContains(response, "product-rewards.js")

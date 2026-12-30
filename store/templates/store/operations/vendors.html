@@ -1,0 +1,9 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <span class="eyebrow">Pickup partners</span>
+  <h1>Vendors.</h1>
+  <p class="muted">Review the business and physical pickup location before approval. Approval is not automated identity verification.</p>
+  <form method="get" class="actions"><label for="q">Search</label><input id="q" name="q" value="{{ query }}"><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button>Filter</button></form>
+  <div class="card section table-wrap"><table><thead><tr><th>Business</th><th>Account</th><th>City</th><th>Status</th><th>Review</th></tr></thead><tbody>{% for vendor in vendors %}<tr><td>{{ vendor.business_name }}</td><td>{{ vendor.user.username }}</td><td>{{ vendor.city }}</td><td>{{ vendor.get_status_display }}</td><td><a href="{% url 'operations_vendor_detail' vendor.pk %}">View details →</a></td></tr>{% empty %}<tr><td colspan="5">No matching vendors.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="pagination">{% if vendors.has_previous %}<a href="?q={{ query|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ vendors.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ vendors.number }} of {{ vendors.paginator.num_pages }}</span>{% if vendors.has_next %}<a href="?q={{ query|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ vendors.next_page_number }}">Next</a>{% endif %}</div>
+{% endblock %}
