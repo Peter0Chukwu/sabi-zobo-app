@@ -19,9 +19,9 @@
       <h2>Fresh picks</h2>
       <span class="muted">Local pickup · Rewards on collection</span>
     </div>
-    <div class="grid">
+    <div class="grid product-grid">
       {% for product in products %}
-        <article class="card">
+        <article class="card product-card">
           {% if product.image %}
             <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="600" height="400">
           {% else %}

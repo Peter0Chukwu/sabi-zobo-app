@@ -411,3 +411,32 @@ nav { padding-top:8px; padding-bottom:8px; gap:20px; }
 #reward-preview { background:#f2f7ed; padding:20px; border-radius:10px; margin-top:25px; }
 #reward-error { color:#ae1724; }
 @media(max-width:800px) { .ops-shell { grid-template-columns:1fr; } .ops-sidebar { position:static; } .ops-sidebar a { display:inline-block; } .hero-photo img { height:360px; } nav { gap:14px; } }
+
+/* Compact navigation and fixed-count catalogue columns (never stretch one card). */
+header nav { padding:6px 28px; gap:16px; min-height:60px; }
+header .brand { display:flex; align-items:center; flex-shrink:0; line-height:1; }
+header .brand img { width:132px; height:48px; object-fit:contain; border-radius:5px; background:#000; }
+header nav .inline { margin:0; }
+header nav .button { padding:9px 14px; }
+.product-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
+.product-grid .product-card { min-width:0; padding:14px; display:flex; flex-direction:column; align-items:flex-start; }
+.product-card .product-image { width:100%; height:140px; margin-bottom:12px; border-radius:8px; }
+.product-card .product-art { width:100%; height:140px; }
+.product-card h3 { font-size:18px; margin:12px 0 8px; overflow-wrap:anywhere; }
+.product-card .price { font-size:22px; margin:8px 0; }
+.product-card .muted { font-size:12px; line-height:1.5; margin:8px 0 12px; overflow-wrap:anywhere; }
+.product-card .badge { font-size:11px; padding:5px 8px; }
+.product-card .eyebrow { font-size:10px; }
+.product-card .button { padding:9px 10px; font-size:12px; white-space:normal; }
+.product-card > .button:last-child { margin-top:auto; }
+@media(max-width:1100px) { .product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:950px) { .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) {
+  header nav { padding:6px 16px; gap:10px 14px; }
+  header nav a, header nav button.link { font-size:12px; }
+  header .session-label { display:none; }
+  .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .product-grid .product-card { padding:12px; }
+  .product-card .product-image { height:125px; }
+}
+@media(max-width:360px) { .product-grid { grid-template-columns:minmax(0,1fr); } }

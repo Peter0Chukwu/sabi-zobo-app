@@ -6,13 +6,13 @@
                                                       name="q"
                                                       value="{{ query }}"><button>Search</button>
   </form>
-  <div class="grid section">
+  <div class="grid product-grid section">
     {% for product in products %}
-      <article class="card">
+      <article class="card product-card">
         {% if product.image %}
           <img class="product-image"
                src="{{ product.image.url }}"
-               alt="{{ product.name }}">
+               alt="{{ product.name }}" loading="lazy" width="240" height="160">
         {% endif %}
         <span class="badge">{{ product.is_active|yesno:'Published,Unpublished' }}</span>
         <h3>{{ product.name }}</h3>

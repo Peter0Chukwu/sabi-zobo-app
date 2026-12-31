@@ -80,6 +80,17 @@ class OperationsTests(TestCase):
 
     def test_logo_and_photo(self):
         response = self.client.get("/")
-        self.assertContains(response, "store/brand/logo.png")
+        self.assertContains(response, "store/brand/logo-leaf.png")
         self.assertContains(response, "store/zobo-hero.jpg")
         self.assertNotContains(response, 'class="bottle"')
+
+    def test_compact_product_grids_on_shop_and_operations(self):
+        Product.objects.create(name="Compact bottle", price=500, cost_price=200)
+        response = self.client.get("/")
+        self.assertContains(response, 'class="grid product-grid"')
+        self.assertContains(response, 'class="card product-card"')
+        self.assertContains(response, 'width="132" height="48"')
+        self.client.force_login(self.admin)
+        response = self.client.get("/operations/products/")
+        self.assertContains(response, 'class="grid product-grid section"')
+        self.assertContains(response, 'class="card product-card"')
