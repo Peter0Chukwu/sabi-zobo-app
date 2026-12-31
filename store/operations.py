@@ -130,6 +130,8 @@ SECTIONS = {
 
 
 def records(request, section):
+    if section == "payouts":
+        return redirect("operations_payouts")
     if section == "orders":
         return redirect("operations_orders")
     if section == "customers":
@@ -437,5 +439,83 @@ def customer_review(request, pk):
             "orders": Paginator(
                 user.orders.select_related("product").order_by("-created_at"), 15
             ).get_page(request.GET.get("page")),
+        },
+    )
+
+
+@operator_required("store.view_payoutbatch")
+def payout_list(request):
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+    items = PayoutBatch.objects.select_related("user").order_by("-created_at")
+    if query:
+        filters = Q(user__username__icontains=query)
+        if query.isdigit():
+            filters |= Q(pk=int(query))
+        items = items.filter(filters)
+    statuses = ["pending", "preparing", "approved", "paid", "failed", "rejected"]
+    if status in statuses:
+        items = items.filter(status=status)
+    return render(
+        request,
+        "store/operations/payouts.html",
+        {
+            "payouts": Paginator(items, 25).get_page(request.GET.get("page")),
+            "query": query,
+            "status": status,
+            "statuses": statuses,
+        },
+    )
+
+
+@operator_required("store.view_payoutbatch")
+def payout_review(request, pk):
+    from django.conf import settings
+    from django.core.exceptions import ValidationError
+
+    from .finance_management import review_payout
+    from .forms import PayoutReviewForm
+    from .payouts import payout_reference
+
+    batch = get_object_or_404(PayoutBatch.objects.select_related("user"), pk=pk)
+    if request.method == "POST" and not request.user.has_perm("store.change_payoutbatch"):
+        raise PermissionDenied
+    form = PayoutReviewForm(
+        request.POST if request.method == "POST" else None,
+        initial={
+            "expected_status": batch.status,
+            "action": "check" if batch.status == "approved" else "send",
+        },
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            outcome = review_payout(request.user, pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.info(request, outcome)
+            return redirect("operations_payout_review", pk=pk)
+    key = getattr(settings, "PAYSTACK_SECRET_KEY", "")
+    mode = (
+        "Test"
+        if key.startswith("sk_test_")
+        else (
+            "LIVE — transfers use real money"
+            if key.startswith("sk_live_")
+            else "Not configured / unrecognized"
+        )
+    )
+    return render(
+        request,
+        "store/operations/payout_review.html",
+        {
+            "batch": batch,
+            "form": form,
+            "reference": payout_reference(batch),
+            "bank_tail": batch.account_number[-4:] if batch.account_number else "Missing",
+            "mode": mode,
+            "credits": WalletTransaction.objects.filter(payout=batch)
+            .select_related("user")
+            .order_by("pk"),
         },
     )

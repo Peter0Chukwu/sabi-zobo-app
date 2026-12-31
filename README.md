@@ -147,3 +147,15 @@ account activation/deactivation. Staff accounts cannot be disabled through custo
 controls. See [order/customer guide](docs/ORDER_CUSTOMER_CONTROLS.md) for permissions,
 refund prerequisites and the effects of deactivating a vendor. No migration required.
 Custom finance actions and payout diagnostics are still pending.
+
+### Custom finance review and freestanding hero
+
+Operations → Payouts now provides audited approval/submission, safe pending rejection,
+and status-only checking of submitted transfers. See [finance controls](docs/FINANCE_CONTROLS.md)
+for permission and reconciliation requirements. **Approval immediately submits a transfer.**
+Keep Paystack in test mode until integration readiness is verified. Payout diagnostics
+show provider references and masked account details without exposing keys.
+
+The navbar uses a newly named transparent logo asset; the hero now uses a freestanding
+AI-generated bottle PNG with reduced-motion-aware floating animation. No schema or
+hosting-variable changes are needed for this update.

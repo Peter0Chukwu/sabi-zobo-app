@@ -7,12 +7,12 @@
     <meta name="description"
           content="Shop refreshing zobo, collect locally and earn rewards with Sabi Zobo.">
     <title>{% block title %}Sabi Zobo · Sip. Collect. Earn.{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'store/site.css' %}">
+    <link rel="stylesheet" href="{% static 'store/site.css' %}?v=free-bottle-2">
   </head>
   <body>
     <header>
       <nav aria-label="Main navigation">
-        <a class="brand" href="{% url 'product_page' %}"><img src="{% static 'store/brand/logo-leaf.png' %}" alt="Sabi Zobo" width="132" height="48"></a>
+        <a class="brand" href="{% url 'product_page' %}"><img src="{% static 'store/brand/logo-transparent-v2.png' %}" alt="Sabi Zobo" width="132" height="48"></a>
         <a href="{% url 'product_page' %}">The shop</a>
         {% if user.is_authenticated %}
           <span class="session-label">Hello, {{ user.username }}</span>

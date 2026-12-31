@@ -26,7 +26,7 @@ class OperationsTests(TestCase):
                 "/operations/products/add/",
                 "/operations/records/payouts/",
             ):
-                self.assertEqual(self.client.get(path).status_code, 403)
+                self.assertEqual(self.client.get(path, follow=True).status_code, 403)
             self.assertEqual(
                 self.client.post("/operations/products/add/", {"name": "No"}).status_code, 403
             )
@@ -65,7 +65,9 @@ class OperationsTests(TestCase):
             "rewards",
             "activity",
         ):
-            self.assertEqual(self.client.get(f"/operations/records/{section}/", follow=True).status_code, 200)
+            self.assertEqual(
+                self.client.get(f"/operations/records/{section}/", follow=True).status_code, 200
+            )
         response = self.client.get("/operations/products/add/")
         self.assertContains(response, "multipart/form-data")
         self.assertContains(response, "product-rewards.js")
@@ -80,8 +82,8 @@ class OperationsTests(TestCase):
 
     def test_logo_and_photo(self):
         response = self.client.get("/")
-        self.assertContains(response, "store/brand/logo-leaf.png")
-        self.assertContains(response, "store/zobo-hero.jpg")
+        self.assertContains(response, "store/brand/logo-transparent-v2.png")
+        self.assertContains(response, "store/zobo-bottle-cutout.png")
         self.assertNotContains(response, 'class="bottle"')
 
     def test_compact_product_grids_on_shop_and_operations(self):
@@ -101,8 +103,21 @@ class OperationsTests(TestCase):
         from django.conf import settings
         from PIL import Image
 
-        path = Path(settings.BASE_DIR) / "store/static/store/brand/logo-leaf.png"
+        path = Path(settings.BASE_DIR) / "store/static/store/brand/logo-transparent-v2.png"
         with Image.open(path) as logo:
             self.assertEqual(logo.mode, "RGBA")
             self.assertEqual(logo.getpixel((0, 0))[3], 0)
             self.assertEqual(logo.getchannel("A").getextrema(), (0, 255))
+
+    def test_hero_uses_transparent_unframed_asset(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        from PIL import Image
+
+        self.assertContains(self.client.get("/"), 'class="hero-photo hero-cutout"')
+        with Image.open(
+            Path(settings.BASE_DIR) / "store/static/store/zobo-bottle-cutout.png"
+        ) as image:
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
