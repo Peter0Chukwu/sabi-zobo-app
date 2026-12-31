@@ -440,3 +440,20 @@ header nav .button { padding:9px 14px; }
   .product-card .product-image { height:125px; }
 }
 @media(max-width:360px) { .product-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Free-standing transparent artwork, with no picture frame or backing panel. */
+header .brand img { background:transparent; border:0; border-radius:0; }
+.hero-cutout { display:flex; flex-direction:column; align-items:center; background:none; }
+.hero-photo.hero-cutout img {
+  width:100%; max-width:380px; height:460px; object-fit:contain;
+  border:0; border-radius:0; background:transparent;
+  filter:drop-shadow(0 16px 14px rgb(20 50 20 / 12%));
+  animation:bottle-float 5s ease-in-out infinite;
+}
+.hero-cutout figcaption { margin-top:18px; }
+@keyframes bottle-float {
+  0%,100% { transform:translateY(0) rotate(-1deg); }
+  50% { transform:translateY(-12px) rotate(1deg); }
+}
+@media(max-width:800px) { .hero-photo.hero-cutout img { height:360px; } }
+@media(prefers-reduced-motion:reduce) { .hero-photo.hero-cutout img { animation:none; } }

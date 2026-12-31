@@ -11,7 +11,7 @@
       {% if perms.store.view_inventory %}<a href="{% url 'operations_inventory' %}">Inventory</a>{% endif %}
       {% if perms.accounts.view_user %}<a href="{% url 'operations_customers' %}">Customers</a>{% endif %}
       {% if perms.store.view_wallettransaction %}<a href="{% url 'operations_records' 'rewards' %}">Rewards</a>{% endif %}
-      {% if perms.store.view_payoutbatch %}<a href="{% url 'operations_records' 'payouts' %}">Payouts</a>{% endif %}
+      {% if perms.store.view_payoutbatch %}<a href="{% url 'operations_payouts' %}">Payouts</a>{% endif %}
       {% if perms.store.view_auditevent %}<a href="{% url 'operations_records' 'activity' %}">Activity</a>{% endif %}
       <hr>
       <small>Signed in as <strong>{{ user.username }}</strong></small>

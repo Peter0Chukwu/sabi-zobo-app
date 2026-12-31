@@ -128,3 +128,18 @@ class CustomerAccessForm(forms.Form):
         widget=forms.HiddenInput,
     )
     reason = forms.CharField(max_length=150, widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class PayoutReviewForm(forms.Form):
+    action = forms.ChoiceField(
+        choices=[
+            ("send", "Approve and submit transfer"),
+            ("reject", "Reject pending payout and restore rewards"),
+            ("check", "Check submitted transfer status"),
+        ]
+    )
+    expected_status = forms.CharField(max_length=20, widget=forms.HiddenInput)
+    reason = forms.CharField(max_length=150, widget=forms.Textarea(attrs={"rows": 3}))
+    confirmed = forms.BooleanField(
+        label="I reviewed the bank snapshot, amounts and provider status. I understand that approval submits a real transfer using the configured Paystack key."
+    )
