@@ -94,3 +94,15 @@ class OperationsTests(TestCase):
         response = self.client.get("/operations/products/")
         self.assertContains(response, 'class="grid product-grid section"')
         self.assertContains(response, 'class="card product-card"')
+
+    def test_navbar_logo_has_transparent_background(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        from PIL import Image
+
+        path = Path(settings.BASE_DIR) / "store/static/store/brand/logo-leaf.png"
+        with Image.open(path) as logo:
+            self.assertEqual(logo.mode, "RGBA")
+            self.assertEqual(logo.getpixel((0, 0))[3], 0)
+            self.assertEqual(logo.getchannel("A").getextrema(), (0, 255))
