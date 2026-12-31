@@ -6,10 +6,10 @@
       <h2>Store control.</h2>
       <a href="{% url 'analytics' %}">Overview</a>
       {% if perms.store.view_product %}<a href="{% url 'operations_products' %}">Products</a>{% endif %}
-      {% if perms.store.view_order %}<a href="{% url 'operations_records' 'orders' %}">Orders</a>{% endif %}
+      {% if perms.store.view_order %}<a href="{% url 'operations_orders' %}">Orders</a>{% endif %}
       {% if perms.store.view_vendor %}<a href="{% url 'operations_vendors' %}">Vendors</a>{% endif %}
       {% if perms.store.view_inventory %}<a href="{% url 'operations_inventory' %}">Inventory</a>{% endif %}
-      {% if perms.accounts.view_user %}<a href="{% url 'operations_records' 'customers' %}">Customers</a>{% endif %}
+      {% if perms.accounts.view_user %}<a href="{% url 'operations_customers' %}">Customers</a>{% endif %}
       {% if perms.store.view_wallettransaction %}<a href="{% url 'operations_records' 'rewards' %}">Rewards</a>{% endif %}
       {% if perms.store.view_payoutbatch %}<a href="{% url 'operations_records' 'payouts' %}">Payouts</a>{% endif %}
       {% if perms.store.view_auditevent %}<a href="{% url 'operations_records' 'activity' %}">Activity</a>{% endif %}

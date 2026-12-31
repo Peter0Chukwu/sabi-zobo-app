@@ -138,3 +138,12 @@ the custom operations workspace. See [vendor and inventory guide](docs/VENDOR_IN
 for permissions, audit behaviour and handling of existing paid pickups. Earlier
 read-only vendor/inventory links redirect to the new screens. No schema migration
 or hosting configuration change is required for this update.
+
+### Custom order and customer controls
+
+Operations now includes searchable order details, safe never-initialized order
+cancellation, externally completed refund recording, customer purchase history and
+account activation/deactivation. Staff accounts cannot be disabled through customer
+controls. See [order/customer guide](docs/ORDER_CUSTOMER_CONTROLS.md) for permissions,
+refund prerequisites and the effects of deactivating a vendor. No migration required.
+Custom finance actions and payout diagnostics are still pending.
