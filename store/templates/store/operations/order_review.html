@@ -1,0 +1,38 @@
+{% extends "store/operations/base.html" %}
+{% block operations_content %}
+  <a href="{% url 'operations_orders' %}">← Orders</a><h1>Order #{{ order.pk }}</h1>
+  <div class="grid">
+    <section class="card">
+      <span class="badge">{{ order.get_status_display }}</span>
+      <h2>{{ order.product.name }}</h2>
+      <p>
+        Buyer: {{ order.buyer.username }}
+        <br>
+        Vendor: {{ order.vendor|default_if_none:'Unassigned' }}
+        <br>
+        Created: {{ order.created_at }}
+        <br>
+        Collected: {{ order.delivered_at|default_if_none:'Not collected' }}
+      </p>
+      <p>Total: ₦{{ order.price_paid }} · Production: ₦{{ order.production_cost }}</p>
+      <p>Payment reference: <code>{{ order.paystack_reference }}</code></p>
+      <p>Payment started: {{ order.payment_started_at|default_if_none:'No' }}</p>
+    </section>
+    <section class="card">
+      <h2>Reward snapshot</h2>
+      <p>
+        Buyer ₦{{ order.buyer_reward }}
+        <br>
+        Vendor ₦{{ order.vendor_reward }}
+        <br>
+        Referrer ₦{{ order.referral_reward }}
+        <br>
+        Company ₦{{ order.company_profit }}
+      </p>
+      <p>Referrer: {{ order.referrer|default_if_none:'None' }}</p>
+      <small>Terms fixed at purchase; paid-out rewards are not automatically recoverable.</small>
+    </section>
+  </div>
+  {% if perms.store.change_order %}<section class="card section"><h2>Controlled order action</h2><p><strong>This form does not issue a Paystack refund.</strong> Cancel only if payment never started. For a refund, reconcile rewards and verify eligibility first, complete the refund externally, then record its reference here. Reserved or paid-out rewards block recording and need finance reconciliation. Returned products are not automatically restocked.</p><p>You cannot mark an order paid or collected here. Payment verification and buyer pickup-code confirmation remain required.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirm order action</button></form></section>{% endif %}
+  <section class="card section table-wrap"><h2>Linked reward records</h2><table><thead><tr><th>Recipient</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>{% for reward in rewards %}<tr><td>{{ reward.user.username }}</td><td>{{ reward.get_type_display }}</td><td>₦{{ reward.amount }}</td><td>{{ reward.get_status_display }}</td></tr>{% empty %}<tr><td colspan="4">No reward credits.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

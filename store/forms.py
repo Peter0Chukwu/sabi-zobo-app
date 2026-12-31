@@ -2,7 +2,7 @@ import uuid
 
 from django import forms
 
-from .models import Product, Vendor
+from .models import Order, Product, Vendor
 
 
 class BankDetailsForm(forms.Form):
@@ -84,3 +84,47 @@ class StockAllocationForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text="Only allocate stock physically received at this location.",
     )
+
+
+class OrderManagementForm(forms.Form):
+    action = forms.ChoiceField(
+        choices=[
+            ("cancel", "Cancel — payment never started"),
+            ("record_refund", "Record externally completed refund"),
+        ]
+    )
+    expected_status = forms.ChoiceField(choices=Order.STATUS_CHOICES, widget=forms.HiddenInput)
+    reason = forms.CharField(max_length=120, widget=forms.Textarea(attrs={"rows": 3}))
+    provider_reference = forms.CharField(
+        max_length=80,
+        required=False,
+        help_text="Required for refund recording. Never enter card details, passwords or API keys.",
+    )
+    confirmed = forms.BooleanField(
+        required=False,
+        label="I verified that the actual provider refund completed outside this app.",
+    )
+
+    def clean(self):
+        data = super().clean()
+        if data.get("action") == "record_refund":
+            if not data.get("confirmed"):
+                self.add_error("confirmed", "External refund confirmation is required.")
+            if not data.get("provider_reference"):
+                self.add_error(
+                    "provider_reference", "Enter the completed provider refund reference."
+                )
+        return data
+
+
+class CustomerAccessForm(forms.Form):
+    active = forms.TypedChoiceField(
+        choices=[("yes", "Activate account"), ("no", "Deactivate account")],
+        coerce=lambda value: value == "yes",
+    )
+    expected_active = forms.TypedChoiceField(
+        choices=[("yes", "yes"), ("no", "no")],
+        coerce=lambda value: value == "yes",
+        widget=forms.HiddenInput,
+    )
+    reason = forms.CharField(max_length=150, widget=forms.Textarea(attrs={"rows": 3}))

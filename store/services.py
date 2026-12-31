@@ -36,7 +36,7 @@ def place_order(buyer, product_id, latitude, longitude):
         )
     candidates = list(
         Inventory.objects.filter(
-            product=product, quantity__gt=0, vendor__status="approved"
+            product=product, quantity__gt=0, vendor__status="approved", vendor__user__is_active=True
         ).select_related("vendor")
     )
     candidates.sort(
@@ -45,7 +45,11 @@ def place_order(buyer, product_id, latitude, longitude):
     stock = None
     for candidate in candidates:
         locked = Inventory.objects.select_for_update().select_related("vendor").get(pk=candidate.pk)
-        if locked.quantity > 0 and locked.vendor.status == "approved":
+        if (
+            locked.quantity > 0
+            and locked.vendor.status == "approved"
+            and locked.vendor.user.is_active
+        ):
             stock = locked
             break
     if not stock:
@@ -123,7 +127,7 @@ def collect_order(order_id, vendor, code):
     error = None
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order_id, vendor=vendor)
-        if vendor.status != "approved" or order.status != "paid":
+        if vendor.status != "approved" or not vendor.user.is_active or order.status != "paid":
             raise ValidationError(
                 "Only paid orders assigned to an approved vendor can be collected."
             )

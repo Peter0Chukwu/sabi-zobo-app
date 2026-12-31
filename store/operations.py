@@ -130,6 +130,10 @@ SECTIONS = {
 
 
 def records(request, section):
+    if section == "orders":
+        return redirect("operations_orders")
+    if section == "customers":
+        return redirect("operations_customers")
     if section == "vendors":
         return redirect("operations_vendors")
     if section == "inventory":
@@ -310,4 +314,128 @@ def inventory_allocate(request):
         request,
         "store/operations/stock_form.html",
         {"form": form, "title": "Allocate received stock"},
+    )
+
+
+@operator_required("store.view_order")
+def order_list(request):
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+    items = Order.objects.select_related("buyer", "product", "vendor").order_by("-created_at")
+    if query:
+        conditions = (
+            Q(buyer__username__icontains=query)
+            | Q(paystack_reference__icontains=query)
+            | Q(product__name__icontains=query)
+        )
+        if query.isdigit():
+            conditions |= Q(pk=int(query))
+        items = items.filter(conditions)
+    if status in dict(Order.STATUS_CHOICES):
+        items = items.filter(status=status)
+    return render(
+        request,
+        "store/operations/orders.html",
+        {
+            "orders": Paginator(items, 25).get_page(request.GET.get("page")),
+            "query": query,
+            "status": status,
+            "statuses": Order.STATUS_CHOICES,
+        },
+    )
+
+
+@operator_required("store.view_order")
+def order_review(request, pk):
+    from django.core.exceptions import ValidationError
+
+    from .forms import OrderManagementForm
+    from .order_management import manage_order
+
+    order = get_object_or_404(
+        Order.objects.select_related("buyer", "product", "vendor", "referrer"), pk=pk
+    )
+    if request.method == "POST" and not request.user.has_perm("store.change_order"):
+        raise PermissionDenied
+    form = OrderManagementForm(
+        request.POST if request.method == "POST" else None,
+        initial={"expected_status": order.status},
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            manage_order(request.user, pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(
+                request, "Order record updated. No provider refund was sent by this action."
+            )
+            return redirect("operations_order_review", pk=pk)
+    return render(
+        request,
+        "store/operations/order_review.html",
+        {
+            "order": order,
+            "form": form,
+            "rewards": WalletTransaction.objects.filter(order=order)
+            .select_related("user")
+            .order_by("pk"),
+        },
+    )
+
+
+@operator_required("accounts.view_user")
+def customer_list(request):
+    query = request.GET.get("q", "").strip()
+    users = (
+        get_user_model().objects.filter(is_staff=False, is_superuser=False).order_by("-date_joined")
+    )
+    if query:
+        users = users.filter(Q(username__icontains=query) | Q(email__icontains=query))
+    return render(
+        request,
+        "store/operations/customers.html",
+        {"customers": Paginator(users, 25).get_page(request.GET.get("page")), "query": query},
+    )
+
+
+@operator_required("accounts.view_user")
+def customer_review(request, pk):
+    from django.core.exceptions import ValidationError
+
+    from .forms import CustomerAccessForm
+    from .order_management import change_customer_access
+
+    user = get_object_or_404(get_user_model(), pk=pk, is_staff=False, is_superuser=False)
+    if request.method == "POST" and not request.user.has_perm("accounts.change_user"):
+        raise PermissionDenied
+    form = CustomerAccessForm(
+        request.POST if request.method == "POST" else None,
+        initial={
+            "expected_active": "yes" if user.is_active else "no",
+            "active": "no" if user.is_active else "yes",
+        },
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            change_customer_access(request.user, user.pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(
+                request,
+                "Account access updated. Existing orders and financial records were retained.",
+            )
+            return redirect("operations_customer_review", pk=pk)
+    return render(
+        request,
+        "store/operations/customer_review.html",
+        {
+            "customer": user,
+            "form": form,
+            "referral_count": user.referrals.count(),
+            "orders": Paginator(
+                user.orders.select_related("product").order_by("-created_at"), 15
+            ).get_page(request.GET.get("page")),
+        },
     )
