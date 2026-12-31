@@ -159,3 +159,13 @@ show provider references and masked account details without exposing keys.
 The navbar uses a newly named transparent logo asset; the hero now uses a freestanding
 AI-generated bottle PNG with reduced-motion-aware floating animation. No schema or
 hosting-variable changes are needed for this update.
+
+### Hosted acceptance and safe readiness report
+
+Run `python manage.py check_readiness --check-db` in the deployed runtime for a
+secret-free, read-only configuration/DB report. This does not prove webhook, email
+or scheduler delivery. See [hosted acceptance checklist](docs/HOSTED_ACCEPTANCE.md)
+for test-mode Paystack verification, explicit test email, proposed UTC scheduler
+commands and uncertain-payout handling. `release_pending` and `expire_reservations`
+now support `--dry-run`; no jobs are installed/enabled automatically. SMTP supports
+optional `EMAIL_USE_SSL=False` and `EMAIL_TIMEOUT=15`; existing STARTTLS defaults remain.

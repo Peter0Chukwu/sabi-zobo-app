@@ -13,6 +13,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--days", type=int, default=None)
+        parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **options):
         days = options["days"] if options["days"] is not None else settings.HOLD_PERIOD_DAYS
@@ -22,5 +23,10 @@ class Command(BaseCommand):
         ids = WalletTransaction.objects.filter(
             status="pending", type__in=["cashback", "referral", "vendor"], created_at__lte=cutoff
         ).values_list("pk", flat=True)
+        if options["dry_run"]:
+            self.stdout.write(
+                f"Would inspect {ids.count()} eligible reward credit(s); no balances changed."
+            )
+            return
         count = sum(release_reward(pk, cutoff) for pk in list(ids))
         self.stdout.write(self.style.SUCCESS(f"Released {count} transaction(s)."))
