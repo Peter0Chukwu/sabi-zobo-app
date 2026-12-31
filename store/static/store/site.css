@@ -415,7 +415,7 @@ nav { padding-top:8px; padding-bottom:8px; gap:20px; }
 /* Compact navigation and fixed-count catalogue columns (never stretch one card). */
 header nav { padding:6px 28px; gap:16px; min-height:60px; }
 header .brand { display:flex; align-items:center; flex-shrink:0; line-height:1; }
-header .brand img { width:132px; height:48px; object-fit:contain; border-radius:5px; background:#000; }
+header .brand img { width:132px; height:48px; object-fit:contain; border-radius:0; background:transparent; }
 header nav .inline { margin:0; }
 header nav .button { padding:9px 14px; }
 .product-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
